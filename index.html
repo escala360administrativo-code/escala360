@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escala360 — Sistema de Escalas</title>
+  <style>
+    :root {
+      --azul-escuro: #082d6b;
+      --azul-medio: #0b46a3;
+      --azul-vibrante: #0066e6;
+      --azul-claro: #e9f1fc;
+      --fundo: #eef3fa;
+      --branco: #ffffff;
+      --texto: #132036;
+      --texto-suave: #4f6280;
+      --borda: #cfe0f5;
+      --ok-bg: #e6f7ed;
+      --ok-txt: #15693a;
+      --warn-bg: #fff6e0;
+      --warn-txt: #8a5a00;
+      --err-bg: #fdeaea;
+      --err-txt: #9e1c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(180deg, #e3eefc 0%, var(--fundo) 45%, #f5f8fd 100%);
+      color: var(--texto);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(90deg, var(--azul-escuro) 0%, var(--azul-medio) 55%, var(--azul-vibrante) 100%);
+      border-bottom: 3px solid #06214f;
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 4px 18px rgba(8, 45, 107, 0.22);
+    }
+
+    .logo-box {
+      background: linear-gradient(180deg, #f7fbff 0%, #e6f0fc 100%);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      padding: 6px 18px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(4, 24, 58, 0.28);
+    }
+
+    .logo-box img {
+      height: 54px;
+      width: auto;
+      display: block;
+      mix-blend-mode: multiply;
+    }
+
+    .logo-fallback {
+      font-weight: 800;
+      font-size: 1.45rem;
+      color: var(--azul-escuro);
+      letter-spacing: -0.4px;
+    }
+
+    .logo-fallback span {
+      color: var(--azul-vibrante);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #ffffff;
+      font-size: 0.9rem;
+    }
+
+    .btn-sair {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+    }
+
+    .btn-sair:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .container {
+      max-width: 1140px;
+      width: 100%;
+      margin: 28px auto;
+      padding: 0 20px;
+      flex: 1;
+    }
+
+    .login-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 32px;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .badge-topo {
+      display: inline-block;
+      background: var(--azul-claro);
+      color: var(--azul-escuro);
+      border: 1px solid var(--borda);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      font-size: 2.1rem;
+      line-height: 1.18;
+      color: var(--azul-escuro);
+      margin-bottom: 14px;
+    }
+
+    .hero p {
+      color: var(--texto-suave);
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .perfis-info {
+      display: grid;
+      gap: 12px;
+    }
+
+    .perfil-item {
+      background: var(--branco);
+      border: 1px solid var(--borda);
+      border-left: 5px solid var(--azul-vibrante);
+      padding: 13px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+    }
+
+    .card {
+      background: var(--branco);
+      border: 1px solid var(--borda);
+      border-top: 4px solid var(--azul-vibrante);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 28px rgba(8, 45, 107, 0.08);
+      margin-bottom: 20px;
+    }
+
+    .card h2, .card h3 {
+      color: var(--azul-escuro);
+      margin-bottom: 10px;
+    }
+
+    .sub {
+      color: var(--texto-suave);
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--azul-claro);
+      padding: 5px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 9px 6px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--texto-suave);
+      cursor: pointer;
+    }
+
+    .tab-btn.ativo {
+      background: var(--azul-escuro);
+      color: var(--branco);
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--azul-escuro);
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--borda);
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-size: 0.93rem;
+      background: #fafcff;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, var(--azul-escuro), var(--azul-vibrante));
+      color: var(--branco);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .btn-sec {
+      background: var(--azul-claro);
+      color: var(--azul-escuro);
+      border: 1px solid var(--borda);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .painel {
+      display: none;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 20px;
+    }
+
+    .dias-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .dia-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--azul-claro);
+      border: 1px solid var(--borda);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 8px;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--borda);
+      text-align: left;
+    }
+
+    th {
+      color: var(--azul-escuro);
+      background: #f5f9ff;
+    }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .b-ok { background: var(--ok-bg); color: var(--ok-txt); }
+    .b-warn { background: var(--warn-bg); color: var(--warn-txt); }
+    .b-err { background: var(--err-bg); color: var(--err-txt); }
+
+    .dica-login {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f5f9ff;
+      border: 1px dashed var(--borda);
+      font-size: 0.8rem;
+      color: var(--texto-suave);
+    }
+
+    @media (max-width: 860px) {
+      .login-grid, .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .logo-box img {
+        height: 42px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo-box">
+      <img
+        src="logo-escala360.png"
+        alt="Logo Escala360"
+        onload="document.getElementById('logoTexto').style.display='none'"
+        onerror="this.style.display='none'"
+      />
+      <div id="logoTexto" class="logo-fallback">Escala<span>360</span></div>
+    </div>
+
+    <div class="header-right">
+      <span id="infoSessao">Acesso inicial</span>
+      <button id="btnSair" class="btn-sair" type="button" onclick="sair()">Sair</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- TELA DE LOGIN -->
+    <section id="telaLogin" class="login-grid">
+      <div class="hero">
+        <span class="badge-topo">PLATAFORMA MULTIACESSO</span>
+        <h1>Escalas organizadas, sem dor de cabeça.</h1>
+        <p>
+          Gere escalas fixas, aleatórias ou por dias preferenciais e gerencie
+          solicitações de mudança em um só sistema.
+        </p>
+        <div class="perfis-info">
+          <div class="perfil-item">
+            <strong>Desenvolvedor:</strong> cadastra e edita empresas e seus acessos.
+          </div>
+          <div class="perfil-item">
+            <strong>Empresa:</strong> cadastra funcionários, escolhe o tipo de escala e aprova trocas.
+          </div>
+          <div class="perfil-item">
+            <strong>Funcionário:</strong> consulta seus dias de escala e pede alteração.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Entrar no sistema</h2>
+        <p class="sub">Escolha o perfil e faça login.</p>
+
+        <div class="tabs">
+          <button type="button" class="tab-btn ativo" data-perfil="dev">Desenvolvedor</button>
+          <button type="button" class="tab-btn" data-perfil="empresa">Empresa</button>
+          <button type="button" class="tab-btn" data-perfil="funcionario">Funcionário</button>
+        </div>
+
+        <form id="formLogin">
+          <label for="loginEmail">E-mail</label>
+          <input id="loginEmail" type="email" required />
+
+          <label for="loginSenha">Senha</label>
+          <input id="loginSenha" type="password" required />
+
+          <button type="submit" class="btn btn-full">Acessar painel</button>
+        </form>
+
+        <div id="dicaLogin" class="dica-login"></div>
+      </div>
+    </section>
+
+    <!-- PAINEL DESENVOLVEDOR -->
+    <section id="painelDev" class="painel">
+      <div class="card">
+        <h2>Painel do Desenvolvedor</h2>
+        <p class="sub">Cadastre ou edite empresas que utilizarão o Escala360.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 id="tituloFormEmpresa">Nova empresa</h3>
+          <form id="formEmpresa">
+            <input type="hidden" id="empId" />
+            <label for="empNome">Nome da empresa</label>
+            <input id="empNome" type="text" placeholder="Ex.: Mercado Central" required />
+
+            <label for="empEmail">E-mail de acesso da empresa</label>
+            <input id="empEmail" type="email" placeholder="empresa@exemplo.com" required />
+
+            <label for="empSenha">Senha da empresa</label>
+            <input id="empSenha" type="text" placeholder="123456" required />
+
+            <label for="empStatus">Status</label>
+            <select id="empStatus">
+              <option value="Ativa">Ativa</option>
+              <option value="Bloqueada">Bloqueada</option>
+            </select>
+
+            <button type="submit" class="btn btn-full">Salvar empresa</button>
+            <button type="button" class="btn btn-sec btn-full" style="margin-top:8px;" onclick="limparFormEmpresa()">Limpar / Cancelar edição</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Empresas cadastradas</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Empresa</th>
+                  <th>E-mail</th>
+                  <th>Status</th>
+                  <th>Ação</th>
+                </tr>
+              </thead>
+              <tbody id="listaEmpresas"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAINEL EMPRESA -->
+    <section id="painelEmpresa" class="painel">
+      <div class="card">
+        <h2 id="nomeEmpresaTopo">Painel da Empresa</h2>
+        <p class="sub">Cadastre funcionários, defina o tipo de escala e gerencie pedidos de troca.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Cadastrar funcionário</h3>
+          <form id="formFunc">
+            <label for="funcNome">Nome do funcionário</label>
+            <input id="funcNome" type="text" placeholder="Ex.: Ana Souza" required />
+
+            <label for="funcEmail">E-mail do funcionário</label>
+            <input id="funcEmail" type="email" placeholder="ana@empresa.com" required />
+
+            <label for="funcSenha">Senha do funcionário</label>
+            <input id="funcSenha" type="text" placeholder="123456" required />
+
+            <label for="funcTipo">Tipo de escala</label>
+            <select id="funcTipo" onchange="alternarPreferencias()">
+              <option value="Fixa">Fixa (mesmos dias toda semana)</option>
+              <option value="Aleatoria">Aleatória (sorteia dias conforme quantidade)</option>
+              <option value="Preferencial">Preferencial (prioriza dias escolhidos)</option>
+            </select>
+
+            <label for="funcQtdDias">Quantidade de dias trabalhados na semana</label>
+            <input id="funcQtdDias" type="number" min="1" max="7" value="5" required />
+
+            <div id="boxDias">
+              <label>Dias fixos ou preferenciais</label>
+              <div class="dias-grid" id="chipsDias"></div>
+            </div>
+
+            <button type="submit" class="btn btn-full">Adicionar funcionário</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <h3>Escala semanal da equipe</h3>
+            <button type="button" class="btn btn-sm" onclick="gerarEscalasEmpresa()">Gerar / Atualizar escalas</button>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Funcionário</th>
+                  <th>Tipo</th>
+                  <th>Dias escalados</th>
+                  <th>Ação</th>
+                </tr>
+              </thead>
+              <tbody id="listaEscalasEmpresa"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Solicitações de mudança de escala</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Funcionário</th>
+                <th>Dia solicitado</th>
+                <th>Motivo</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="listaSolicitacoesEmpresa"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAINEL FUNCIONÁRIO -->
+    <section id="painelFunc" class="painel">
+      <div class="card">
+        <h2 id="nomeFuncTopo">Painel do Funcionário</h2>
+        <p class="sub">Veja seus dias escalados e solicite alterações quando precisar.</p>
+        <div id="resumoEscalaFunc" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Solicitar mudança de escala</h3>
+          <form id="formSolicitacao">
+            <label for="solDia">Dia ou troca desejada</label>
+            <input id="solDia" type="text" placeholder="Ex.: Trocar quarta por sexta" required />
+
+            <label for="solMotivo">Motivo</label>
+            <input id="solMotivo" type="text" placeholder="Ex.: Consulta médica" required />
+
+            <button type="submit" class="btn btn-full">Enviar solicitação</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Minhas solicitações</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pedido</th>
+                  <th>Motivo</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="listaSolicitacoesFunc"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const DIAS_SEMANA = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+    const CHAVE_DB = 'escala360_db_v1';
+
+    const dbPadrao = {
+      dev: { email: 'dev@escala360.com', senha: '123' },
+      empresas: [
+        {
+          id: 'emp-1',
+          nome: 'Loja Exemplo 360',
+          email: 'empresa@escala360.com',
+          senha: '123',
+          status: 'Ativa'
+        }
+      ],
+      funcionarios: [
+        {
+          id: 'func-1',
+          empresaId: 'emp-1',
+          nome: 'João Silva',
+          email: 'joao@escala360.com',
+          senha: '123',
+          tipo: 'Fixa',
+          qtdDias: 5,
+          diasEscolhidos: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex'],
+          escalaAtual: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex']
+        }
+      ],
+      solicitacoes: []
+    };
+
+    function carregarDB() {
+      const salvo = localStorage.getItem(CHAVE_DB);
+      if (!salvo) {
+        localStorage.setItem(CHAVE_DB, JSON.stringify(dbPadrao));
+        return structuredClone(dbPadrao);
+      }
+      return JSON.parse(salvo);
+    }
+
+    function salvarDB(dados) {
+      localStorage.setItem(CHAVE_DB, JSON.stringify(dados));
+    }
+
+    let db = carregarDB();
+    let perfilAtivo = 'dev';
+    let sessao = null;
+
+    function renderChipsDias() {
+      const box = document.getElementById('chipsDias');
+      box.innerHTML = DIAS_SEMANA.map(d => `
+        <label class="dia-chip">
+          <input type="checkbox" name="diaPref" value="${d}" /> ${d}
+        </label>
+      `).join('');
+    }
+    renderChipsDias();
+
+    function alternarPreferencias() {
+      const tipo = document.getElementById('funcTipo').value;
+      document.getElementById('boxDias').style.display = tipo === 'Aleatoria' ? 'none' : 'block';
+    }
+
+    function atualizarDicaLogin() {
+      const dica = document.getElementById('dicaLogin');
+      if (perfilAtivo === 'dev') {
+        dica.innerHTML = 'Teste Dev: <strong>dev@escala360.com</strong> / senha <strong>123</strong>';
+      } else if (perfilAtivo === 'empresa') {
+        const emp = db.empresas[0];
+        dica.innerHTML = emp
+          ? `Teste Empresa: <strong>${emp.email}</strong> / senha <strong>${emp.senha}</strong>`
+          : 'Cadastre uma empresa no perfil Desenvolvedor primeiro.';
+      } else {
+        const func = db.funcionarios[0];
+        dica.innerHTML = func
+          ? `Teste Funcionário: <strong>${func.email}</strong> / senha <strong>${func.senha}</strong>`
+          : 'Cadastre um funcionário no perfil Empresa primeiro.';
+      }
+    }
+    atualizarDicaLogin();
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('ativo'));
+        btn.classList.add('ativo');
+        perfilAtivo = btn.dataset.perfil;
+        atualizarDicaLogin();
+      });
+    });
+
+    document.getElementById('formLogin').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const senha = document.getElementById('loginSenha').value.trim();
+
+      if (perfilAtivo === 'dev') {
+        if (email === db.dev.email && senha === db.dev.senha) {
+          sessao = { perfil: 'dev', nome: 'Desenvolvedor' };
+          abrirPainel('painelDev');
+          renderEmpresas();
+        } else {
+          alert('Credenciais de Desenvolvedor inválidas.');
+        }
+      } else if (perfilAtivo === 'empresa') {
+        const emp = db.empresas.find(x => x.email.toLowerCase() === email && x.senha === senha);
+        if (!emp) return alert('Empresa não encontrada ou senha incorreta.');
+        if (emp.status !== 'Ativa') return alert('Esta empresa está bloqueada.');
+        sessao = { perfil: 'empresa', empresaId: emp.id, nome: emp.nome };
+        abrirPainel('painelEmpresa');
+        renderEmpresaPainel();
+      } else {
+        const func = db.funcionarios.find(x => x.email.toLowerCase() === email && x.senha === senha);
+        if (!func) return alert('Funcionário não encontrado ou senha incorreta.');
+        sessao = { perfil: 'funcionario', funcId: func.id, empresaId: func.empresaId, nome: func.nome };
+        abrirPainel('painelFunc');
+        renderFuncPainel();
+      }
+    });
+
+    function abrirPainel(idPainel) {
+      document.getElementById('telaLogin').style.display = 'none';
+      document.querySelectorAll('.painel').forEach(p => p.style.display = 'none');
+      document.getElementById(idPainel).style.display = 'block';
+      document.getElementById('btnSair').style.display = 'inline-block';
+      document.getElementById('infoSessao').textContent = `Logado: ${sessao.nome}`;
+    }
+
+    function sair() {
+      sessao = null;
+      document.querySelectorAll('.painel').forEach(p => p.style.display = 'none');
+      document.getElementById('telaLogin').style.display = 'grid';
+      document.getElementById('btnSair').style.display = 'none';
+      document.getElementById('infoSessao').textContent = 'Acesso inicial';
+      document.getElementById('formLogin').reset();
+      atualizarDicaLogin();
+    }
+
+    // --- DESENVOLVEDOR ---
+    document.getElementById('formEmpresa').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('empId').value;
+      const nome = document.getElementById('empNome').value.trim();
+      const email = document.getElementById('empEmail').value.trim();
+      const senha = document.getElementById('empSenha').value.trim();
+      const status = document.getElementById('empStatus').value;
+
+      if (id) {
+        const idx = db.empresas.findIndex(x => x.id === id);
+        if (idx !== -1) db.empresas[idx] = { id, nome, email, senha, status };
+      } else {
+        db.empresas.push({ id: 'emp-' + Date.now(), nome, email, senha, status });
+      }
+      salvarDB(db);
+      limparFormEmpresa();
+      renderEmpresas();
+      atualizarDicaLogin();
+    });
+
+    function editarEmpresa(id) {
+      const emp = db.empresas.find(x => x.id === id);
+      if (!emp) return;
+      document.getElementById('empId').value = emp.id;
+      document.getElementById('empNome').value = emp.nome;
+      document.getElementById('empEmail').value = emp.email;
+      document.getElementById('empSenha').value = emp.senha;
+      document.getElementById('empStatus').value = emp.status;
+      document.getElementById('tituloFormEmpresa').textContent = 'Editando empresa';
+    }
+
+    function limparFormEmpresa() {
+      document.getElementById('formEmpresa').reset();
+      document.getElementById('empId').value = '';
+      document.getElementById('tituloFormEmpresa').textContent = 'Nova empresa';
+    }
+
+    function renderEmpresas() {
+      const tbody = document.getElementById('listaEmpresas');
+      tbody.innerHTML = db.empresas.map(emp => `
+        <tr>
+          <td><strong>${emp.nome}</strong></td>
+          <td>${emp.email}</td>
+          <td><span class="badge ${emp.status === 'Ativa' ? 'b-ok' : 'b-err'}">${emp.status}</span></td>
+          <td><button class="btn btn-sec btn-sm" onclick="editarEmpresa('${emp.id}')">Editar</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="4">Nenhuma empresa cadastrada.</td></tr>';
+    }
+
+    // --- EMPRESA & ESCALAS ---
+    function calcularEscalaFunc(func) {
+      const qtd = Math.max(1, Math.min(7, Number(func.qtdDias) || 5));
+      if (func.tipo === 'Fixa') {
+        const base = func.diasEscolhidos.length ? func.diasEscolhidos : DIAS_SEMANA.slice(0, qtd);
+        return base.slice(0, qtd);
+      }
+      if (func.tipo === 'Preferencial') {
+        const prefs = [...func.diasEscolhidos];
+        const resto = DIAS_SEMANA.filter(d => !prefs.includes(d));
+        return [...prefs, ...resto].slice(0, qtd);
+      }
+      const embaralhado = [...DIAS_SEMANA].sort(() => Math.random() - 0.5);
+      return embaralhado.slice(0, qtd).sort((a, b) => DIAS_SEMANA.indexOf(a) - DIAS_SEMANA.indexOf(b));
+    }
+
+    document.getElementById('formFunc').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nome = document.getElementById('funcNome').value.trim();
+      const email = document.getElementById('funcEmail').value.trim();
+      const senha = document.getElementById('funcSenha').value.trim();
+      const tipo = document.getElementById('funcTipo').value;
+      const qtdDias = Number(document.getElementById('funcQtdDias').value);
+      const diasEscolhidos = [...document.querySelectorAll('input[name="diaPref"]:checked')].map(c => c.value);
+
+      const novoFunc = {
+        id: 'func-' + Date.now(),
+        empresaId: sessao.empresaId,
+        nome,
+        email,
+        senha,
+        tipo,
+        qtdDias,
+        diasEscolhidos,
+        escalaAtual: []
+      };
+      novoFunc.escalaAtual = calcularEscalaFunc(novoFunc);
+      db.funcionarios.push(novoFunc);
+      salvarDB(db);
+      document.getElementById('formFunc').reset();
+      alternarPreferencias();
+      renderEmpresaPainel();
+      atualizarDicaLogin();
+    });
+
+    function gerarEscalasEmpresa() {
+      db.funcionarios.forEach(f => {
+        if (f.empresaId === sessao.empresaId) {
+          f.escalaAtual = calcularEscalaFunc(f);
+        }
+      });
+      salvarDB(db);
+      renderEmpresaPainel();
+    }
+
+    function regenerarUmFunc(funcId) {
+      const f = db.funcionarios.find(x => x.id === funcId);
+      if (!f) return;
+      f.escalaAtual = calcularEscalaFunc(f);
+      salvarDB(db);
+      renderEmpresaPainel();
+    }
+
+    function responderSolicitacao(solId, novoStatus) {
+      const sol = db.solicitacoes.find(s => s.id === solId);
+      if (!sol) return;
+      sol.status = novoStatus;
+      salvarDB(db);
+      renderEmpresaPainel();
+    }
+
+    function renderEmpresaPainel() {
+      document.getElementById('nomeEmpresaTopo').textContent = `Painel — ${sessao.nome}`;
+      const funcs = db.funcionarios.filter(f => f.empresaId === sessao.empresaId);
+      const tbody = document.getElementById('listaEscalasEmpresa');
+
+      tbody.innerHTML = funcs.map(f => `
+        <tr>
+          <td><strong>${f.nome}</strong><br><small style="color:var(--texto-suave)">${f.email}</small></td>
+          <td>${f.tipo}</td>
+          <td>${(f.escalaAtual || []).join(', ') || '—'}</td>
+          <td><button class="btn btn-sec btn-sm" onclick="regenerarUmFunc('${f.id}')">Recalcular</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="4">Nenhum funcionário cadastrado nesta empresa.</td></tr>';
+
+      const sols = db.solicitacoes.filter(s => s.empresaId === sessao.empresaId);
+      const tbodySol = document.getElementById('listaSolicitacoesEmpresa');
+      tbodySol.innerHTML = sols.map(s => {
+        const badgeCls = s.status === 'Aprovada' ? 'b-ok' : s.status === 'Recusada' ? 'b-err' : 'b-warn';
+        return `
+          <tr>
+            <td><strong>${s.funcNome}</strong></td>
+            <td>${s.pedido}</td>
+            <td>${s.motivo}</td>
+            <td><span class="badge ${badgeCls}">${s.status}</span></td>
+            <td>
+              <button class="btn btn-sm" onclick="responderSolicitacao('${s.id}', 'Aprovada')">Aprovar</button>
+              <button class="btn btn-sec btn-sm" onclick="responderSolicitacao('${s.id}', 'Recusada')">Recusar</button>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="5">Nenhuma solicitação no momento.</td></tr>';
+    }
+
+    // --- FUNCIONÁRIO ---
+    document.getElementById('formSolicitacao').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const pedido = document.getElementById('solDia').value.trim();
+      const motivo = document.getElementById('solMotivo').value.trim();
+
+      db.solicitacoes.push({
+        id: 'sol-' + Date.now(),
+        empresaId: sessao.empresaId,
+        funcId: sessao.funcId,
+        funcNome: sessao.nome,
+        pedido,
+        motivo,
+        status: 'Pendente'
+      });
+      salvarDB(db);
+      document.getElementById('formSolicitacao').reset();
+      renderFuncPainel();
+    });
+
+    function renderFuncPainel() {
+      const f = db.funcionarios.find(x => x.id === sessao.funcId);
+      document.getElementById('nomeFuncTopo').textContent = `Olá, ${sessao.nome}`;
+      document.getElementById('resumoEscalaFunc').innerHTML = f
+        ? `<strong>Tipo de escala:</strong> ${f.tipo} &nbsp;|&nbsp; <strong>Dias escalados:</strong> <span class="badge b-ok">${(f.escalaAtual || []).join(', ') || 'A definir'}</span>`
+        : '';
+
+      const minhasSols = db.solicitacoes.filter(s => s.funcId === sessao.funcId);
+      document.getElementById('listaSolicitacoesFunc').innerHTML = minhasSols.map(s => {
+        const badgeCls = s.status === 'Aprovada' ? 'b-ok' : s.status === 'Recusada' ? 'b-err' : 'b-warn';
+        return `
+          <tr>
+            <td>${s.pedido}</td>
+            <td>${s.motivo}</td>
+            <td><span class="badge ${badgeCls}">${s.status}</span></td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="3">Você ainda não enviou solicitações.</td></tr>';
+    }
+  </script>
+</body>
+</html>
