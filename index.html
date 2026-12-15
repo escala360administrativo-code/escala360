@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Escala360 — Sistema de Escalas</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --azul-escuro: #082d6b;
@@ -232,6 +233,11 @@
       cursor: pointer;
     }
 
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .btn-full {
       width: 100%;
     }
@@ -354,7 +360,7 @@
         <h1>Escalas organizadas, sem dor de cabeça.</h1>
         <p>
           Gere escalas fixas, aleatórias ou por dias preferenciais e gerencie
-          solicitações de mudança em um só sistema.
+          solicitações de mudança em um só sistema conectado à nuvem.
         </p>
         <div class="perfis-info">
           <div class="perfil-item">
@@ -397,7 +403,7 @@
     <section id="painelDev" class="painel">
       <div class="card">
         <h2>Painel do Desenvolvedor</h2>
-        <p class="sub">Cadastre ou edite empresas que utilizarão o Escala360.</p>
+        <p class="sub">Cadastre ou edite empresas que utilizarão o Escala360 na nuvem.</p>
       </div>
 
       <div class="grid-2">
@@ -566,52 +572,18 @@
   </div>
 
   <script>
+    const SUPABASE_URL = 'https://xpvhxbmyptgvtcivpfus.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_uDkOlUF5ExFPwmgUf82Gwg_sdIsLhRv';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const DEV_LOGIN = { email: 'dev@escala360.com', senha: '123' };
     const DIAS_SEMANA = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
-    const CHAVE_DB = 'escala360_db_v1';
 
-    const dbPadrao = {
-      dev: { email: 'dev@escala360.com', senha: '123' },
-      empresas: [
-        {
-          id: 'emp-1',
-          nome: 'Loja Exemplo 360',
-          email: 'empresa@escala360.com',
-          senha: '123',
-          status: 'Ativa'
-        }
-      ],
-      funcionarios: [
-        {
-          id: 'func-1',
-          empresaId: 'emp-1',
-          nome: 'João Silva',
-          email: 'joao@escala360.com',
-          senha: '123',
-          tipo: 'Fixa',
-          qtdDias: 5,
-          diasEscolhidos: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex'],
-          escalaAtual: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex']
-        }
-      ],
-      solicitacoes: []
-    };
-
-    function carregarDB() {
-      const salvo = localStorage.getItem(CHAVE_DB);
-      if (!salvo) {
-        localStorage.setItem(CHAVE_DB, JSON.stringify(dbPadrao));
-        return structuredClone(dbPadrao);
-      }
-      return JSON.parse(salvo);
-    }
-
-    function salvarDB(dados) {
-      localStorage.setItem(CHAVE_DB, JSON.stringify(dados));
-    }
-
-    let db = carregarDB();
     let perfilAtivo = 'dev';
     let sessao = null;
+    let empresasCache = [];
+    let funcionariosCache = [];
+    let solicitacoesCache = [];
 
     function renderChipsDias() {
       const box = document.getElementById('chipsDias');
@@ -628,20 +600,29 @@
       document.getElementById('boxDias').style.display = tipo === 'Aleatoria' ? 'none' : 'block';
     }
 
-    function atualizarDicaLogin() {
+    async function atualizarDicaLogin() {
       const dica = document.getElementById('dicaLogin');
       if (perfilAtivo === 'dev') {
-        dica.innerHTML = 'Teste Dev: <strong>dev@escala360.com</strong> / senha <strong>123</strong>';
-      } else if (perfilAtivo === 'empresa') {
-        const emp = db.empresas[0];
-        dica.innerHTML = emp
-          ? `Teste Empresa: <strong>${emp.email}</strong> / senha <strong>${emp.senha}</strong>`
-          : 'Cadastre uma empresa no perfil Desenvolvedor primeiro.';
-      } else {
-        const func = db.funcionarios[0];
-        dica.innerHTML = func
-          ? `Teste Funcionário: <strong>${func.email}</strong> / senha <strong>${func.senha}</strong>`
-          : 'Cadastre um funcionário no perfil Empresa primeiro.';
+        dica.innerHTML = `Teste Dev: <strong>${DEV_LOGIN.email}</strong> / senha <strong>${DEV_LOGIN.senha}</strong>`;
+        return;
+      }
+
+      try {
+        if (perfilAtivo === 'empresa') {
+          const { data } = await sb.from('empresas').select('email, senha').limit(1);
+          const emp = data && data[0];
+          dica.innerHTML = emp
+            ? `Teste Empresa: <strong>${emp.email}</strong> / senha <strong>${emp.senha}</strong>`
+            : 'Cadastre uma empresa no perfil Desenvolvedor primeiro.';
+        } else {
+          const { data } = await sb.from('funcionarios').select('email, senha').limit(1);
+          const func = data && data[0];
+          dica.innerHTML = func
+            ? `Teste Funcionário: <strong>${func.email}</strong> / senha <strong>${func.senha}</strong>`
+            : 'Cadastre um funcionário no perfil Empresa primeiro.';
+        }
+      } catch (_) {
+        dica.textContent = 'Configure SUPABASE_URL e SUPABASE_KEY para conectar à nuvem.';
       }
     }
     atualizarDicaLogin();
@@ -655,33 +636,55 @@
       });
     });
 
-    document.getElementById('formLogin').addEventListener('submit', (e) => {
+    document.getElementById('formLogin').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!SUPABASE_KEY || SUPABASE_KEY.includes('COLE_AQUI')) {
+        return alert('Cole a sua Publishable key do Supabase no código antes de testar.');
+      }
+
       const email = document.getElementById('loginEmail').value.trim().toLowerCase();
       const senha = document.getElementById('loginSenha').value.trim();
 
       if (perfilAtivo === 'dev') {
-        if (email === db.dev.email && senha === db.dev.senha) {
+        if (email === DEV_LOGIN.email && senha === DEV_LOGIN.senha) {
           sessao = { perfil: 'dev', nome: 'Desenvolvedor' };
           abrirPainel('painelDev');
-          renderEmpresas();
+          await carregarEmpresas();
         } else {
           alert('Credenciais de Desenvolvedor inválidas.');
         }
-      } else if (perfilAtivo === 'empresa') {
-        const emp = db.empresas.find(x => x.email.toLowerCase() === email && x.senha === senha);
-        if (!emp) return alert('Empresa não encontrada ou senha incorreta.');
-        if (emp.status !== 'Ativa') return alert('Esta empresa está bloqueada.');
-        sessao = { perfil: 'empresa', empresaId: emp.id, nome: emp.nome };
-        abrirPainel('painelEmpresa');
-        renderEmpresaPainel();
-      } else {
-        const func = db.funcionarios.find(x => x.email.toLowerCase() === email && x.senha === senha);
-        if (!func) return alert('Funcionário não encontrado ou senha incorreta.');
-        sessao = { perfil: 'funcionario', funcId: func.id, empresaId: func.empresaId, nome: func.nome };
-        abrirPainel('painelFunc');
-        renderFuncPainel();
+        return;
       }
+
+      if (perfilAtivo === 'empresa') {
+        const { data, error } = await sb
+          .from('empresas')
+          .select('*')
+          .ilike('email', email)
+          .eq('senha', senha)
+          .maybeSingle();
+
+        if (error || !data) return alert('Empresa não encontrada ou senha incorreta.');
+        if (data.status !== 'Ativa') return alert('Esta empresa está bloqueada.');
+
+        sessao = { perfil: 'empresa', empresaId: data.id, nome: data.nome };
+        abrirPainel('painelEmpresa');
+        await carregarDadosEmpresa();
+        return;
+      }
+
+      const { data, error } = await sb
+        .from('funcionarios')
+        .select('*')
+        .ilike('email', email)
+        .eq('senha', senha)
+        .maybeSingle();
+
+      if (error || !data) return alert('Funcionário não encontrado ou senha incorreta.');
+
+      sessao = { perfil: 'funcionario', funcId: data.id, empresaId: data.empresa_id, nome: data.nome };
+      abrirPainel('painelFunc');
+      await carregarDadosFunc();
     });
 
     function abrirPainel(idPainel) {
@@ -703,28 +706,28 @@
     }
 
     // --- DESENVOLVEDOR ---
-    document.getElementById('formEmpresa').addEventListener('submit', (e) => {
+    document.getElementById('formEmpresa').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const id = document.getElementById('empId').value;
+      const idInput = document.getElementById('empId').value;
       const nome = document.getElementById('empNome').value.trim();
-      const email = document.getElementById('empEmail').value.trim();
+      const email = document.getElementById('empEmail').value.trim().toLowerCase();
       const senha = document.getElementById('empSenha').value.trim();
       const status = document.getElementById('empStatus').value;
+      const id = idInput || ('emp-' + Date.now());
 
-      if (id) {
-        const idx = db.empresas.findIndex(x => x.id === id);
-        if (idx !== -1) db.empresas[idx] = { id, nome, email, senha, status };
-      } else {
-        db.empresas.push({ id: 'emp-' + Date.now(), nome, email, senha, status });
-      }
-      salvarDB(db);
+      const { error } = await sb
+        .from('empresas')
+        .upsert({ id, nome, email, senha, status }, { onConflict: 'id' });
+
+      if (error) return alert('Erro ao salvar empresa: ' + error.message);
+
       limparFormEmpresa();
-      renderEmpresas();
-      atualizarDicaLogin();
+      await carregarEmpresas();
+      await atualizarDicaLogin();
     });
 
     function editarEmpresa(id) {
-      const emp = db.empresas.find(x => x.id === id);
+      const emp = empresasCache.find(x => x.id === id);
       if (!emp) return;
       document.getElementById('empId').value = emp.id;
       document.getElementById('empNome').value = emp.nome;
@@ -740,9 +743,16 @@
       document.getElementById('tituloFormEmpresa').textContent = 'Nova empresa';
     }
 
+    async function carregarEmpresas() {
+      const { data, error } = await sb.from('empresas').select('*').order('criado_em', { ascending: false });
+      if (error) return alert('Erro ao carregar empresas: ' + error.message);
+      empresasCache = data || [];
+      renderEmpresas();
+    }
+
     function renderEmpresas() {
       const tbody = document.getElementById('listaEmpresas');
-      tbody.innerHTML = db.empresas.map(emp => `
+      tbody.innerHTML = empresasCache.map(emp => `
         <tr>
           <td><strong>${emp.nome}</strong></td>
           <td>${emp.email}</td>
@@ -753,97 +763,104 @@
     }
 
     // --- EMPRESA & ESCALAS ---
-    function calcularEscalaFunc(func) {
-      const qtd = Math.max(1, Math.min(7, Number(func.qtdDias) || 5));
-      if (func.tipo === 'Fixa') {
-        const base = func.diasEscolhidos.length ? func.diasEscolhidos : DIAS_SEMANA.slice(0, qtd);
+    function calcularEscalaFunc(tipo, qtdDias, diasEscolhidos) {
+      const qtd = Math.max(1, Math.min(7, Number(qtdDias) || 5));
+      const escolhidos = Array.isArray(diasEscolhidos) ? diasEscolhidos : [];
+
+      if (tipo === 'Fixa') {
+        const base = escolhidos.length ? escolhidos : DIAS_SEMANA.slice(0, qtd);
         return base.slice(0, qtd);
       }
-      if (func.tipo === 'Preferencial') {
-        const prefs = [...func.diasEscolhidos];
-        const resto = DIAS_SEMANA.filter(d => !prefs.includes(d));
-        return [...prefs, ...resto].slice(0, qtd);
+      if (tipo === 'Preferencial') {
+        const resto = DIAS_SEMANA.filter(d => !escolhidos.includes(d));
+        return [...escolhidos, ...resto].slice(0, qtd);
       }
       const embaralhado = [...DIAS_SEMANA].sort(() => Math.random() - 0.5);
       return embaralhado.slice(0, qtd).sort((a, b) => DIAS_SEMANA.indexOf(a) - DIAS_SEMANA.indexOf(b));
     }
 
-    document.getElementById('formFunc').addEventListener('submit', (e) => {
+    document.getElementById('formFunc').addEventListener('submit', async (e) => {
       e.preventDefault();
       const nome = document.getElementById('funcNome').value.trim();
-      const email = document.getElementById('funcEmail').value.trim();
+      const email = document.getElementById('funcEmail').value.trim().toLowerCase();
       const senha = document.getElementById('funcSenha').value.trim();
       const tipo = document.getElementById('funcTipo').value;
-      const qtdDias = Number(document.getElementById('funcQtdDias').value);
-      const diasEscolhidos = [...document.querySelectorAll('input[name="diaPref"]:checked')].map(c => c.value);
+      const qtd_dias = Number(document.getElementById('funcQtdDias').value);
+      const dias_escolhidos = [...document.querySelectorAll('input[name="diaPref"]:checked')].map(c => c.value);
+      const escala_atual = calcularEscalaFunc(tipo, qtd_dias, dias_escolhidos);
 
-      const novoFunc = {
+      const { error } = await sb.from('funcionarios').insert({
         id: 'func-' + Date.now(),
-        empresaId: sessao.empresaId,
+        empresa_id: sessao.empresaId,
         nome,
         email,
         senha,
         tipo,
-        qtdDias,
-        diasEscolhidos,
-        escalaAtual: []
-      };
-      novoFunc.escalaAtual = calcularEscalaFunc(novoFunc);
-      db.funcionarios.push(novoFunc);
-      salvarDB(db);
+        qtd_dias,
+        dias_escolhidos,
+        escala_atual
+      });
+
+      if (error) return alert('Erro ao cadastrar funcionário: ' + error.message);
+
       document.getElementById('formFunc').reset();
       alternarPreferencias();
-      renderEmpresaPainel();
-      atualizarDicaLogin();
+      await carregarDadosEmpresa();
+      await atualizarDicaLogin();
     });
 
-    function gerarEscalasEmpresa() {
-      db.funcionarios.forEach(f => {
-        if (f.empresaId === sessao.empresaId) {
-          f.escalaAtual = calcularEscalaFunc(f);
-        }
-      });
-      salvarDB(db);
-      renderEmpresaPainel();
+    async function gerarEscalasEmpresa() {
+      for (const f of funcionariosCache) {
+        const novaEscala = calcularEscalaFunc(f.tipo, f.qtd_dias, f.dias_escolhidos);
+        await sb.from('funcionarios').update({ escala_atual: novaEscala }).eq('id', f.id);
+      }
+      await carregarDadosEmpresa();
     }
 
-    function regenerarUmFunc(funcId) {
-      const f = db.funcionarios.find(x => x.id === funcId);
+    async function regenerarUmFunc(funcId) {
+      const f = funcionariosCache.find(x => x.id === funcId);
       if (!f) return;
-      f.escalaAtual = calcularEscalaFunc(f);
-      salvarDB(db);
-      renderEmpresaPainel();
+      const novaEscala = calcularEscalaFunc(f.tipo, f.qtd_dias, f.dias_escolhidos);
+      await sb.from('funcionarios').update({ escala_atual: novaEscala }).eq('id', f.id);
+      await carregarDadosEmpresa();
     }
 
-    function responderSolicitacao(solId, novoStatus) {
-      const sol = db.solicitacoes.find(s => s.id === solId);
-      if (!sol) return;
-      sol.status = novoStatus;
-      salvarDB(db);
+    async function responderSolicitacao(solId, status) {
+      const { error } = await sb.from('solicitacoes').update({ status }).eq('id', solId);
+      if (error) return alert('Erro ao atualizar solicitação: ' + error.message);
+      await carregarDadosEmpresa();
+    }
+
+    async function carregarDadosEmpresa() {
+      document.getElementById('nomeEmpresaTopo').textContent = `Painel — ${sessao.nome}`;
+
+      const [{ data: funcs }, { data: sols }] = await Promise.all([
+        sb.from('funcionarios').select('*').eq('empresa_id', sessao.empresaId).order('criado_em', { ascending: true }),
+        sb.from('solicitacoes').select('*').eq('empresa_id', sessao.empresaId).order('criado_em', { ascending: false })
+      ]);
+
+      funcionariosCache = funcs || [];
+      solicitacoesCache = sols || [];
       renderEmpresaPainel();
     }
 
     function renderEmpresaPainel() {
-      document.getElementById('nomeEmpresaTopo').textContent = `Painel — ${sessao.nome}`;
-      const funcs = db.funcionarios.filter(f => f.empresaId === sessao.empresaId);
       const tbody = document.getElementById('listaEscalasEmpresa');
-
-      tbody.innerHTML = funcs.map(f => `
+      tbody.innerHTML = funcionariosCache.map(f => `
         <tr>
           <td><strong>${f.nome}</strong><br><small style="color:var(--texto-suave)">${f.email}</small></td>
           <td>${f.tipo}</td>
-          <td>${(f.escalaAtual || []).join(', ') || '—'}</td>
+          <td>${(f.escala_atual || []).join(', ') || '—'}</td>
           <td><button class="btn btn-sec btn-sm" onclick="regenerarUmFunc('${f.id}')">Recalcular</button></td>
         </tr>
       `).join('') || '<tr><td colspan="4">Nenhum funcionário cadastrado nesta empresa.</td></tr>';
 
-      const sols = db.solicitacoes.filter(s => s.empresaId === sessao.empresaId);
       const tbodySol = document.getElementById('listaSolicitacoesEmpresa');
-      tbodySol.innerHTML = sols.map(s => {
+      tbodySol.innerHTML = solicitacoesCache.map(s => {
         const badgeCls = s.status === 'Aprovada' ? 'b-ok' : s.status === 'Recusada' ? 'b-err' : 'b-warn';
         return `
           <tr>
-            <td><strong>${s.funcNome}</strong></td>
+            <td><strong>${s.func_nome}</strong></td>
             <td>${s.pedido}</td>
             <td>${s.motivo}</td>
             <td><span class="badge ${badgeCls}">${s.status}</span></td>
@@ -857,34 +874,39 @@
     }
 
     // --- FUNCIONÁRIO ---
-    document.getElementById('formSolicitacao').addEventListener('submit', (e) => {
+    document.getElementById('formSolicitacao').addEventListener('submit', async (e) => {
       e.preventDefault();
       const pedido = document.getElementById('solDia').value.trim();
       const motivo = document.getElementById('solMotivo').value.trim();
 
-      db.solicitacoes.push({
+      const { error } = await sb.from('solicitacoes').insert({
         id: 'sol-' + Date.now(),
-        empresaId: sessao.empresaId,
-        funcId: sessao.funcId,
-        funcNome: sessao.nome,
+        empresa_id: sessao.empresaId,
+        func_id: sessao.funcId,
+        func_nome: sessao.nome,
         pedido,
         motivo,
         status: 'Pendente'
       });
-      salvarDB(db);
+
+      if (error) return alert('Erro ao enviar solicitação: ' + error.message);
+
       document.getElementById('formSolicitacao').reset();
-      renderFuncPainel();
+      await carregarDadosFunc();
     });
 
-    function renderFuncPainel() {
-      const f = db.funcionarios.find(x => x.id === sessao.funcId);
+    async function carregarDadosFunc() {
+      const [{ data: func }, { data: sols }] = await Promise.all([
+        sb.from('funcionarios').select('*').eq('id', sessao.funcId).maybeSingle(),
+        sb.from('solicitacoes').select('*').eq('func_id', sessao.funcId).order('criado_em', { ascending: false })
+      ]);
+
       document.getElementById('nomeFuncTopo').textContent = `Olá, ${sessao.nome}`;
-      document.getElementById('resumoEscalaFunc').innerHTML = f
-        ? `<strong>Tipo de escala:</strong> ${f.tipo} &nbsp;|&nbsp; <strong>Dias escalados:</strong> <span class="badge b-ok">${(f.escalaAtual || []).join(', ') || 'A definir'}</span>`
+      document.getElementById('resumoEscalaFunc').innerHTML = func
+        ? `<strong>Tipo de escala:</strong> ${func.tipo} &nbsp;|&nbsp; <strong>Dias escalados:</strong> <span class="badge b-ok">${(func.escala_atual || []).join(', ') || 'A definir'}</span>`
         : '';
 
-      const minhasSols = db.solicitacoes.filter(s => s.funcId === sessao.funcId);
-      document.getElementById('listaSolicitacoesFunc').innerHTML = minhasSols.map(s => {
+      document.getElementById('listaSolicitacoesFunc').innerHTML = (sols || []).map(s => {
         const badgeCls = s.status === 'Aprovada' ? 'b-ok' : s.status === 'Recusada' ? 'b-err' : 'b-warn';
         return `
           <tr>
