@@ -12,16 +12,46 @@
       --azul-vibrante: #0066e6;
       --azul-claro: #e9f1fc;
       --fundo: #eef3fa;
+      --fundo-grad-topo: #e3eefc;
+      --fundo-grad-baixo: #f5f8fd;
       --branco: #ffffff;
+      --input-bg: #fafcff;
+      --th-bg: #f5f9ff;
+      --dica-bg: #f5f9ff;
       --texto: #132036;
       --texto-suave: #4f6280;
       --borda: #cfe0f5;
+      --sombra-card: 0 10px 28px rgba(8, 45, 107, 0.08);
       --ok-bg: #e6f7ed;
       --ok-txt: #15693a;
       --warn-bg: #fff6e0;
       --warn-txt: #8a5a00;
       --err-bg: #fdeaea;
       --err-txt: #9e1c1c;
+    }
+
+    html[data-tema="escuro"] {
+      --azul-escuro: #061b3f;
+      --azul-medio: #0a3375;
+      --azul-vibrante: #2575fc;
+      --azul-claro: #152847;
+      --fundo: #0b1320;
+      --fundo-grad-topo: #08101c;
+      --fundo-grad-baixo: #0d1726;
+      --branco: #111d30;
+      --input-bg: #0c1626;
+      --th-bg: #16253d;
+      --dica-bg: #142238;
+      --texto: #e8effa;
+      --texto-suave: #9eb0cc;
+      --borda: #243959;
+      --sombra-card: 0 12px 30px rgba(0, 0, 0, 0.38);
+      --ok-bg: #123524;
+      --ok-txt: #6ee7a8;
+      --warn-bg: #382a0c;
+      --warn-txt: #fcd36d;
+      --err-bg: #3a151b;
+      --err-txt: #fca5a5;
     }
 
     * {
@@ -32,11 +62,12 @@
     }
 
     body {
-      background: linear-gradient(180deg, #e3eefc 0%, var(--fundo) 45%, #f5f8fd 100%);
+      background: linear-gradient(180deg, var(--fundo-grad-topo) 0%, var(--fundo) 45%, var(--fundo-grad-baixo) 100%);
       color: var(--texto);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      transition: background 0.2s ease, color 0.2s ease;
     }
 
     header {
@@ -48,6 +79,9 @@
       justify-content: space-between;
       gap: 14px;
       box-shadow: 0 4px 18px rgba(8, 45, 107, 0.22);
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
 
     .logo-box {
@@ -62,7 +96,7 @@
     }
 
     .logo-box img {
-      height: 54px;
+      height: 50px;
       width: auto;
       display: block;
       mix-blend-mode: multiply;
@@ -70,13 +104,13 @@
 
     .logo-fallback {
       font-weight: 800;
-      font-size: 1.45rem;
-      color: var(--azul-escuro);
+      font-size: 1.4rem;
+      color: #082d6b;
       letter-spacing: -0.4px;
     }
 
     .logo-fallback span {
-      color: var(--azul-vibrante);
+      color: #0066e6;
     }
 
     .header-right {
@@ -84,28 +118,78 @@
       align-items: center;
       gap: 10px;
       color: #ffffff;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
 
-    .btn-sair {
+    .usuario-chip {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 4px 10px 4px 5px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .avatar-mini {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #ffffff;
+      color: #082d6b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.78rem;
+      overflow: hidden;
+    }
+
+    .btn-header {
       background: rgba(255, 255, 255, 0.16);
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.35);
-      padding: 7px 14px;
+      padding: 7px 12px;
       border-radius: 9px;
       font-weight: 700;
+      font-size: 0.84rem;
       cursor: pointer;
-      display: none;
     }
 
-    .btn-sair:hover {
+    .btn-header:hover {
       background: rgba(255, 255, 255, 0.26);
     }
 
+    #btnPerfil, #btnSair {
+      display: none;
+    }
+
+    .tema-select {
+      width: auto;
+      margin-bottom: 0;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tema-select option {
+      background: #0d1b32;
+      color: #ffffff;
+    }
+
     .container {
-      max-width: 1140px;
+      max-width: 1260px;
       width: 100%;
-      margin: 28px auto;
+      margin: 26px auto;
       padding: 0 20px;
       flex: 1;
     }
@@ -121,7 +205,7 @@
     .badge-topo {
       display: inline-block;
       background: var(--azul-claro);
-      color: var(--azul-escuro);
+      color: var(--texto);
       border: 1px solid var(--borda);
       font-weight: 700;
       font-size: 0.78rem;
@@ -133,7 +217,7 @@
     .hero h1 {
       font-size: 2.1rem;
       line-height: 1.18;
-      color: var(--azul-escuro);
+      color: var(--texto);
       margin-bottom: 14px;
     }
 
@@ -162,20 +246,20 @@
       border: 1px solid var(--borda);
       border-top: 4px solid var(--azul-vibrante);
       border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 10px 28px rgba(8, 45, 107, 0.08);
-      margin-bottom: 20px;
+      padding: 22px;
+      box-shadow: var(--sombra-card);
+      margin-bottom: 18px;
     }
 
-    .card h2, .card h3 {
-      color: var(--azul-escuro);
-      margin-bottom: 10px;
+    .card h2, .card h3, .card h4 {
+      color: var(--texto);
+      margin-bottom: 8px;
     }
 
     .sub {
       color: var(--texto-suave);
-      font-size: 0.9rem;
-      margin-bottom: 16px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
     }
 
     .tabs {
@@ -200,34 +284,35 @@
     }
 
     .tab-btn.ativo {
-      background: var(--azul-escuro);
-      color: var(--branco);
+      background: #082d6b;
+      color: #ffffff;
     }
 
     label {
       display: block;
       font-size: 0.84rem;
       font-weight: 600;
-      color: var(--azul-escuro);
+      color: var(--texto);
       margin-bottom: 5px;
     }
 
-    input, select {
+    input, select, textarea {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--borda);
       border-radius: 10px;
       margin-bottom: 12px;
-      font-size: 0.93rem;
-      background: #fafcff;
+      font-size: 0.92rem;
+      background: var(--input-bg);
+      color: var(--texto);
     }
 
     .btn {
       padding: 10px 16px;
       border: none;
       border-radius: 10px;
-      background: linear-gradient(90deg, var(--azul-escuro), var(--azul-vibrante));
-      color: var(--branco);
+      background: linear-gradient(90deg, #082d6b, var(--azul-vibrante));
+      color: #ffffff;
       font-weight: 700;
       font-size: 0.9rem;
       cursor: pointer;
@@ -239,13 +324,19 @@
 
     .btn-sec {
       background: var(--azul-claro);
-      color: var(--azul-escuro);
+      color: var(--texto);
       border: 1px solid var(--borda);
+    }
+
+    .btn-perigo {
+      background: var(--err-bg);
+      color: var(--err-txt);
+      border: 1px solid rgba(158, 28, 28, 0.25);
     }
 
     .btn-sm {
       padding: 6px 10px;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       border-radius: 8px;
     }
 
@@ -253,17 +344,190 @@
       display: none;
     }
 
+    /* Layout com menu lateral esquerdo */
+    .shell-lateral {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .sidebar-menu {
+      background: var(--branco);
+      border: 1px solid var(--borda);
+      border-top: 4px solid var(--azul-vibrante);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--sombra-card);
+      position: sticky;
+      top: 90px;
+    }
+
+    .sidebar-titulo {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--texto-suave);
+      font-weight: 800;
+      margin-bottom: 10px;
+      padding: 0 6px;
+    }
+
+    .menu-nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--texto);
+      font-weight: 700;
+      font-size: 0.89rem;
+      cursor: pointer;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .menu-nav-btn:hover {
+      background: var(--azul-claro);
+    }
+
+    .menu-nav-btn.ativo {
+      background: linear-gradient(90deg, #082d6b, var(--azul-vibrante));
+      color: #ffffff;
+    }
+
+    .secao-painel {
+      display: none;
+    }
+
+    .secao-painel.ativa {
+      display: block;
+    }
+
+    .kpis-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--branco);
+      border: 1px solid var(--borda);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--sombra-card);
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--texto-suave);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .kpi-valor {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--texto);
+    }
+
+    .graficos-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 18px;
+    }
+
+    .barra-item {
+      margin-bottom: 12px;
+    }
+
+    .barra-topo {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .barra-trilha {
+      width: 100%;
+      height: 11px;
+      background: var(--azul-claro);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .barra-preenchida {
+      height: 100%;
+      background: linear-gradient(90deg, #082d6b, var(--azul-vibrante));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .rosca-wrap {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .legenda-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+    }
+
+    .ponto-cor {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
     .grid-2 {
       display: grid;
-      grid-template-columns: 1fr 1.4fr;
+      grid-template-columns: 1fr 1.35fr;
       gap: 20px;
+    }
+
+    .sub-abas-folga {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--azul-claro);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .sub-aba-btn {
+      border: none;
+      background: transparent;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--texto-suave);
+      cursor: pointer;
+    }
+
+    .sub-aba-btn.ativa {
+      background: #082d6b;
+      color: #ffffff;
     }
 
     .dias-grid {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .dia-chip {
@@ -279,10 +543,29 @@
       cursor: pointer;
     }
 
+    .demanda-dia-box {
+      border: 1px solid var(--borda);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: var(--dica-bg);
+    }
+
+    .demanda-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .demanda-inputs input {
+      margin-bottom: 0;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       margin-top: 8px;
     }
 
@@ -290,17 +573,18 @@
       padding: 10px 8px;
       border-bottom: 1px solid var(--borda);
       text-align: left;
+      vertical-align: top;
     }
 
     th {
-      color: var(--azul-escuro);
-      background: #f5f9ff;
+      color: var(--texto);
+      background: var(--th-bg);
     }
 
     .badge {
       padding: 3px 8px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       display: inline-block;
     }
@@ -309,14 +593,83 @@
     .b-warn { background: var(--warn-bg); color: var(--warn-txt); }
     .b-err { background: var(--err-bg); color: var(--err-txt); }
 
-    .dica-login {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: #f5f9ff;
-      border: 1px dashed var(--borda);
-      font-size: 0.8rem;
-      color: var(--texto-suave);
+    /* Modais */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 15, 34, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.aberto {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 540px;
+      background: var(--branco);
+      border: 1px solid var(--borda);
+      border-top: 4px solid var(--azul-vibrante);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--sombra-card);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .foto-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .foto-preview {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--borda);
+      background: var(--azul-claro);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: var(--texto);
+      overflow: hidden;
+    }
+
+    @media print {
+      header, .sidebar-menu, .no-print, .modal-backdrop {
+        display: none !important;
+      }
+      .shell-lateral {
+        grid-template-columns: 1fr !important;
+      }
+      .secao-painel {
+        display: block !important;
+      }
+    }
+
+    @media (max-width: 980px) {
+      .shell-lateral {
+        grid-template-columns: 1fr;
+      }
+      .sidebar-menu {
+        position: static;
+      }
+      .kpis-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .graficos-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     @media (max-width: 860px) {
@@ -324,7 +677,10 @@
         grid-template-columns: 1fr;
       }
       .logo-box img {
-        height: 42px;
+        height: 40px;
+      }
+      header {
+        padding: 12px 16px;
       }
     }
   </style>
@@ -342,8 +698,17 @@
     </div>
 
     <div class="header-right">
-      <span id="infoSessao">Acesso inicial</span>
-      <button id="btnSair" class="btn-sair" type="button" onclick="sair()">Sair</button>
+      <div id="chipUsuario" class="usuario-chip">
+        <span id="avatarTopo" class="avatar-mini">E</span>
+        <span id="infoSessao">Acesso inicial</span>
+      </div>
+      <select id="seletorTema" class="tema-select" aria-label="Escolher tema" onchange="definirTema(this.value)">
+        <option value="sistema">Sistema</option>
+        <option value="claro">Claro</option>
+        <option value="escuro">Escuro</option>
+      </select>
+      <button id="btnPerfil" class="btn-header" type="button" onclick="abrirModalPerfil()">Meu perfil</button>
+      <button id="btnSair" class="btn-header" type="button" onclick="sair()">Sair</button>
     </div>
   </header>
 
@@ -354,15 +719,15 @@
         <span class="badge-topo">PLATAFORMA MULTIACESSO</span>
         <h1>Escalas organizadas, sem dor de cabeça.</h1>
         <p>
-          Gere escalas fixas, aleatórias ou por dias preferenciais e gerencie
-          solicitações de mudança em um só sistema conectado à nuvem.
+          Gere escalas respeitando folgas fixas, preferenciais e demanda por função,
+          e gerencie solicitações de mudança em um só sistema conectado à nuvem.
         </p>
         <div class="perfis-info">
           <div class="perfil-item">
-            <strong>Empresa:</strong> cadastra colaboradores, escolhe o tipo de escala e aprova trocas (e credenciais de desenvolvedor abrem o painel de gestão de empresas).
+            <strong>Empresa:</strong> cadastra colaboradores, configura folgas fixas e preferenciais, calcula escalas por função e aprova trocas.
           </div>
           <div class="perfil-item">
-            <strong>Colaborador:</strong> consulta seus dias de escala e pede alteração.
+            <strong>Colaborador:</strong> consulta seus dias de escala e solicita alterações.
           </div>
         </div>
       </div>
@@ -385,57 +750,154 @@
 
           <button type="submit" class="btn btn-full">Acessar painel</button>
         </form>
-
-        <div id="dicaLogin" class="dica-login"></div>
       </div>
     </section>
 
-    <!-- PAINEL DESENVOLVEDOR -->
+    <!-- PAINEL DESENVOLVEDOR / ADMINISTRADOR -->
     <section id="painelDev" class="painel">
-      <div class="card">
-        <h2>Painel do Desenvolvedor</h2>
-        <p class="sub">Cadastre ou edite empresas que utilizarão o Escala360 na nuvem.</p>
-      </div>
+      <div class="shell-lateral">
+        <aside class="sidebar-menu">
+          <div class="sidebar-titulo">Gestão Escala360</div>
+          <button type="button" class="menu-nav-btn ativo" data-secao="secAdminDashboard" onclick="trocarSecaoAdmin('secAdminDashboard')">
+            <span>Dashboard</span>
+          </button>
+          <button type="button" class="menu-nav-btn" data-secao="secEmpresas" onclick="trocarSecaoAdmin('secEmpresas')">
+            <span>Cadastrar empresa</span>
+          </button>
+          <button type="button" id="btnNavAdmins" class="menu-nav-btn" data-secao="secAdmins" onclick="trocarSecaoAdmin('secAdmins')">
+            <span>Cadastrar administradores</span>
+          </button>
+        </aside>
 
-      <div class="grid-2">
-        <div class="card">
-          <h3 id="tituloFormEmpresa">Nova empresa</h3>
-          <form id="formEmpresa">
-            <input type="hidden" id="empId" />
-            <label for="empNome">Nome da empresa</label>
-            <input id="empNome" type="text" placeholder="Ex.: Mercado Central" required />
+        <div>
+          <div id="secAdminDashboard" class="secao-painel ativa">
+            <div class="card">
+              <h2 id="tituloBoasVindasAdmin">Dashboard do Desenvolvedor</h2>
+              <p class="sub">Visão em tempo real das empresas cadastradas, regimes tributários e status de acesso.</p>
+            </div>
 
-            <label for="empEmail">E-mail de acesso da empresa</label>
-            <input id="empEmail" type="email" placeholder="empresa@exemplo.com" required />
+            <div class="kpis-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">Total de empresas</div>
+                <div class="kpi-valor" id="kpiTotalEmpresas">0</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Empresas ativas</div>
+                <div class="kpi-valor" id="kpiEmpresasAtivas">0</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Empresas bloqueadas</div>
+                <div class="kpi-valor" id="kpiEmpresasBloqueadas">0</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Administradores</div>
+                <div class="kpi-valor" id="kpiTotalAdmins">0</div>
+              </div>
+            </div>
 
-            <label for="empSenha">Senha da empresa</label>
-            <input id="empSenha" type="text" placeholder="123456" required />
+            <div class="graficos-grid">
+              <div class="card">
+                <h3>Empresas por regime tributário</h3>
+                <p class="sub">Atualiza automaticamente conforme o cadastro de empresas.</p>
+                <div id="graficoRegime"></div>
+              </div>
 
-            <label for="empStatus">Status</label>
-            <select id="empStatus">
-              <option value="Ativa">Ativa</option>
-              <option value="Bloqueada">Bloqueada</option>
-            </select>
+              <div class="card">
+                <h3>Situação das empresas</h3>
+                <p class="sub">Proporção entre contas ativas e bloqueadas.</p>
+                <div id="graficoStatus" class="rosca-wrap"></div>
+              </div>
+            </div>
+          </div>
 
-            <button type="submit" class="btn btn-full">Salvar empresa</button>
-            <button type="button" class="btn btn-sec btn-full" style="margin-top:8px;" onclick="limparFormEmpresa()">Limpar / Cancelar edição</button>
-          </form>
-        </div>
+          <div id="secEmpresas" class="secao-painel">
+            <div class="grid-2">
+              <div class="card">
+                <h3 id="tituloFormEmpresa">Nova empresa</h3>
+                <form id="formEmpresa">
+                  <input type="hidden" id="empId" />
+                  <label for="empNome">Nome da empresa</label>
+                  <input id="empNome" type="text" placeholder="Ex.: Mercado Central" required />
 
-        <div class="card">
-          <h3>Empresas cadastradas</h3>
-          <div style="overflow-x:auto;">
-            <table>
-              <thead>
-                <tr>
-                  <th>Empresa</th>
-                  <th>E-mail</th>
-                  <th>Status</th>
-                  <th>Ação</th>
-                </tr>
-              </thead>
-              <tbody id="listaEmpresas"></tbody>
-            </table>
+                  <label for="empRegime">Regime tributário</label>
+                  <select id="empRegime">
+                    <option value="Simples Nacional">Simples Nacional</option>
+                    <option value="Lucro Presumido">Lucro Presumido</option>
+                    <option value="Lucro Real">Lucro Real</option>
+                    <option value="MEI">MEI</option>
+                  </select>
+
+                  <label for="empEmail">E-mail de acesso da empresa</label>
+                  <input id="empEmail" type="email" placeholder="empresa@exemplo.com" required />
+
+                  <label for="empSenha">Senha da empresa</label>
+                  <input id="empSenha" type="text" placeholder="123456" required />
+
+                  <label for="empStatus">Status</label>
+                  <select id="empStatus">
+                    <option value="Ativa">Ativa</option>
+                    <option value="Bloqueada">Bloqueada</option>
+                  </select>
+
+                  <button type="submit" class="btn btn-full">Salvar empresa</button>
+                  <button type="button" class="btn btn-sec btn-full" style="margin-top:8px;" onclick="limparFormEmpresa()">Limpar / Cancelar edição</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <h3>Empresas cadastradas</h3>
+                <div style="overflow-x:auto;">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Empresa</th>
+                        <th>Regime</th>
+                        <th>Status</th>
+                        <th>Ação</th>
+                      </tr>
+                    </thead>
+                    <tbody id="listaEmpresas"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="secAdmins" class="secao-painel">
+            <div class="grid-2">
+              <div class="card">
+                <h3>Novo administrador</h3>
+                <p class="sub">Administradores podem cadastrar e gerenciar empresas, sem criar ou excluir outros administradores.</p>
+                <form id="formAdmin">
+                  <label for="admNome">Nome do administrador</label>
+                  <input id="admNome" type="text" placeholder="Ex.: Carlos Lima" required />
+
+                  <label for="admEmail">E-mail de acesso</label>
+                  <input id="admEmail" type="email" placeholder="admin@escala360.com" required />
+
+                  <label for="admSenha">Senha inicial</label>
+                  <input id="admSenha" type="text" placeholder="123456" required />
+
+                  <button type="submit" class="btn btn-full">Cadastrar administrador</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <h3>Administradores cadastrados</h3>
+                <div style="overflow-x:auto;">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Administrador</th>
+                        <th>E-mail</th>
+                        <th>Ação</th>
+                      </tr>
+                    </thead>
+                    <tbody id="listaAdmins"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -443,80 +905,269 @@
 
     <!-- PAINEL EMPRESA -->
     <section id="painelEmpresa" class="painel">
-      <div class="card">
-        <h2 id="nomeEmpresaTopo">Painel da Empresa</h2>
-        <p class="sub">Cadastre colaboradores, defina o tipo de escala e gerencie pedidos de troca.</p>
-      </div>
+      <div class="shell-lateral">
+        <aside class="sidebar-menu">
+          <div class="sidebar-titulo" id="menuEmpresaTitulo">Painel da Empresa</div>
+          <button type="button" class="menu-nav-btn ativo" data-secao-emp="secEmpDashboard" onclick="trocarSecaoEmpresa('secEmpDashboard')">
+            <span>Dashboard</span>
+          </button>
+          <button type="button" class="menu-nav-btn" data-secao-emp="secCadColaborador" onclick="trocarSecaoEmpresa('secCadColaborador')">
+            <span>Cadastrar colaborador</span>
+          </button>
+          <button type="button" class="menu-nav-btn" data-secao-emp="secCalcularEscala" onclick="trocarSecaoEmpresa('secCalcularEscala')">
+            <span>Calcular escala</span>
+          </button>
+          <button type="button" class="menu-nav-btn" data-secao-emp="secColaboradoresLista" onclick="trocarSecaoEmpresa('secColaboradoresLista')">
+            <span>Colaboradores cadastrados</span>
+          </button>
+          <button type="button" class="menu-nav-btn" data-secao-emp="secRelatorios" onclick="trocarSecaoEmpresa('secRelatorios')">
+            <span>Relatórios</span>
+          </button>
+        </aside>
 
-      <div class="grid-2">
-        <div class="card">
-          <h3>Cadastrar colaborador</h3>
-          <form id="formFunc">
-            <label for="funcNome">Nome do colaborador</label>
-            <input id="funcNome" type="text" placeholder="Ex.: Ana Souza" required />
-
-            <label for="funcEmail">E-mail do colaborador</label>
-            <input id="funcEmail" type="email" placeholder="ana@empresa.com" required />
-
-            <label for="funcSenha">Senha do colaborador</label>
-            <input id="funcSenha" type="text" placeholder="123456" required />
-
-            <label for="funcTipo">Tipo de escala</label>
-            <select id="funcTipo" onchange="alternarPreferencias()">
-              <option value="Fixa">Fixa (mesmos dias toda semana)</option>
-              <option value="Aleatoria">Aleatória (sorteia dias conforme quantidade)</option>
-              <option value="Preferencial">Preferencial (prioriza dias escolhidos)</option>
-            </select>
-
-            <label for="funcQtdDias">Quantidade de dias trabalhados na semana</label>
-            <input id="funcQtdDias" type="number" min="1" max="7" value="5" required />
-
-            <div id="boxDias">
-              <label>Dias fixos ou preferenciais</label>
-              <div class="dias-grid" id="chipsDias"></div>
+        <div>
+          <!-- DASHBOARD DA EMPRESA -->
+          <div id="secEmpDashboard" class="secao-painel ativa">
+            <div class="card">
+              <h2 id="nomeEmpresaTopo">Dashboard da Empresa</h2>
+              <p class="sub">Acompanhe em tempo real o quadro de colaboradores, funções, escalas e folgas semanais.</p>
             </div>
 
-            <button type="submit" class="btn btn-full">Adicionar colaborador</button>
-          </form>
-        </div>
+            <div class="kpis-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">Total de colaboradores</div>
+                <div class="kpi-valor" id="kpiEmpTotalColab">0</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Colaboradores ativos</div>
+                <div class="kpi-valor" id="kpiEmpAtivos">0</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Inativos / Afastados</div>
+                <div class="kpi-valor" id="kpiEmpInativos">0</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Solicitações pendentes</div>
+                <div class="kpi-valor" id="kpiEmpSolicPendentes">0</div>
+              </div>
+            </div>
 
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-            <h3>Escala semanal da equipe</h3>
-            <button type="button" class="btn btn-sm" onclick="gerarEscalasEmpresa()">Gerar / Atualizar escalas</button>
+            <div class="graficos-grid">
+              <div class="card">
+                <h3>Colaboradores por função</h3>
+                <p class="sub">Quantidade de colaboradores ativos em cada função.</p>
+                <div id="graficoEmpFuncoes"></div>
+              </div>
+
+              <div class="card">
+                <h3>Escala vs. Folga por dia da semana</h3>
+                <p class="sub">Quantos colaboradores ativos estarão em escala e de folga em cada dia.</p>
+                <div id="graficoEmpDias"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Solicitações de mudança de escala</h3>
+              <div style="overflow-x:auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Colaborador</th>
+                      <th>Dia solicitado</th>
+                      <th>Motivo</th>
+                      <th>Status</th>
+                      <th>Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody id="listaSolicitacoesEmpresa"></tbody>
+                </table>
+              </div>
+            </div>
           </div>
 
-          <div style="overflow-x:auto;">
-            <table>
-              <thead>
-                <tr>
-                  <th>Colaborador</th>
-                  <th>Tipo</th>
-                  <th>Dias escalados</th>
-                  <th>Ação</th>
-                </tr>
-              </thead>
-              <tbody id="listaEscalasEmpresa"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+          <!-- CADASTRAR COLABORADOR -->
+          <div id="secCadColaborador" class="secao-painel">
+            <div class="card">
+              <h3>Cadastrar colaborador</h3>
+              <p class="sub">
+                Cada colaborador cumpre obrigatoriamente <strong>2 folgas na semana</strong> (5 dias de escala).
+                Use as abas abaixo para definir folgas fixas (ex.: 1 fixa + 1 aleatória) e folgas preferenciais.
+              </p>
 
-      <div class="card">
-        <h3>Solicitações de mudança de escala</h3>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Colaborador</th>
-                <th>Dia solicitado</th>
-                <th>Motivo</th>
-                <th>Status</th>
-                <th>Ações</th>
-              </tr>
-            </thead>
-            <tbody id="listaSolicitacoesEmpresa"></tbody>
-          </table>
+              <form id="formFunc">
+                <div class="grid-2" style="gap:14px;">
+                  <div>
+                    <label for="funcNome">Nome completo</label>
+                    <input id="funcNome" type="text" placeholder="Ex.: Ana Souza" required />
+                  </div>
+                  <div>
+                    <label for="funcFuncao">Função / Cargo</label>
+                    <input id="funcFuncao" type="text" list="sugestoesFuncoes" placeholder="Ex.: Caixa, Repositor, Atendimento..." required />
+                    <datalist id="sugestoesFuncoes">
+                      <option value="Atendimento"></option>
+                      <option value="Caixa"></option>
+                      <option value="Operacional"></option>
+                      <option value="Repositor"></option>
+                      <option value="Supervisor"></option>
+                      <option value="Estoque"></option>
+                    </datalist>
+                  </div>
+                </div>
+
+                <div class="grid-2" style="gap:14px;">
+                  <div>
+                    <label for="funcEmail">E-mail</label>
+                    <input id="funcEmail" type="email" placeholder="ana@empresa.com" required />
+                  </div>
+                  <div>
+                    <label for="funcTelefone">Telefone</label>
+                    <input id="funcTelefone" type="tel" placeholder="(00) 00000-0000" required />
+                  </div>
+                </div>
+
+                <label for="funcSenha">Senha de acesso</label>
+                <input id="funcSenha" type="text" placeholder="123456" required />
+
+                <div class="card" style="padding:16px; margin-top:4px; margin-bottom:14px;">
+                  <h4>Configuração das 2 folgas semanais</h4>
+                  <p class="sub" style="margin-bottom:10px;">
+                    Marque até 2 dias de folga fixa (se marcar apenas 1, a 2ª folga será sorteada/completada na semana; se não marcar nenhuma, as 2 serão aleatórias/preferenciais).
+                  </p>
+
+                  <div class="sub-abas-folga">
+                    <button type="button" id="btnSubFixa" class="sub-aba-btn ativa" onclick="trocarSubAbaFolga('fixa')">
+                      Folgas Fixas (se houver)
+                    </button>
+                    <button type="button" id="btnSubPref" class="sub-aba-btn" onclick="trocarSubAbaFolga('pref')">
+                      Folgas Preferenciais (não fixas)
+                    </button>
+                  </div>
+
+                  <div id="painelSubFixa">
+                    <label>Dias fixos de folga (máx. 2)</label>
+                    <div class="dias-grid" id="chipsFolgaFixa"></div>
+                  </div>
+
+                  <div id="painelSubPref" style="display:none;">
+                    <label>Dias preferenciais de folga (serão priorizados, mas podem ser convocados se faltar equipe no dia)</label>
+                    <div class="dias-grid" id="chipsFolgaPref"></div>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-full">Salvar novo colaborador</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- CALCULAR ESCALA -->
+          <div id="secCalcularEscala" class="secao-painel">
+            <div class="card">
+              <h3>Pré-informação de necessidade por dia e por função</h3>
+              <p class="sub">
+                Defina quantos colaboradores de cada função você quer em cada dia da semana.
+                O sistema respeita as <strong>folgas fixas</strong> (2 folgas semanais), considera as <strong>folgas preferenciais</strong> e,
+                se não houver cobertura suficiente no dia, <strong>convoca</strong> quem marcou preferência naquele dia.
+              </p>
+
+              <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;" class="no-print">
+                <button type="button" class="btn btn-sec btn-sm" onclick="salvarPreInformacaoDemanda()">Salvar pré-informação</button>
+                <button type="button" class="btn btn-sm" onclick="executarCalculoEscalaCompleta()">Calcular escala da semana</button>
+              </div>
+
+              <div id="gradeDemandaDias"></div>
+            </div>
+
+            <div class="card">
+              <h3>Escala calculada da semana</h3>
+              <p class="sub">Mostra os dias escalados, as 2 folgas semanais e eventuais convocações de dias preferenciais.</p>
+              <div style="overflow-x:auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Colaborador</th>
+                      <th>Função</th>
+                      <th>Folgas fixas / pref.</th>
+                      <th>Escala (5 dias)</th>
+                      <th>Folgas (2 dias)</th>
+                      <th>Ação</th>
+                    </tr>
+                  </thead>
+                  <tbody id="listaEscalasCalculadas"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- COLABORADORES CADASTRADOS -->
+          <div id="secColaboradoresLista" class="secao-painel">
+            <div class="card">
+              <h3>Colaboradores cadastrados</h3>
+              <p class="sub">
+                Visualize todas as informações, edite cadastro ou senha, e altere entre Ativo e Inativo informando o motivo (atestado, férias, licença etc.).
+              </p>
+              <div style="overflow-x:auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Colaborador</th>
+                      <th>Função</th>
+                      <th>Contato</th>
+                      <th>Folgas (Fixas / Pref.)</th>
+                      <th>Status / Motivo</th>
+                      <th>Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody id="listaColaboradoresCompleta"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- RELATÓRIOS -->
+          <div id="secRelatorios" class="secao-painel">
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+                <div>
+                  <h3>Relatórios da Empresa</h3>
+                  <p class="sub" style="margin-bottom:0;">Resumo consolidado de quantidade de colaboradores, funções, status e escala semanal.</p>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
+                  <button type="button" class="btn btn-sec btn-sm" onclick="exportarRelatorioCSV()">Baixar CSV</button>
+                  <button type="button" class="btn btn-sm" onclick="window.print()">Imprimir / Salvar PDF</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="graficos-grid">
+              <div class="card">
+                <h4>Resumo por função</h4>
+                <div id="relatorioFuncoesTabela"></div>
+              </div>
+              <div class="card">
+                <h4>Resumo diário (Escala x Folga)</h4>
+                <div id="relatorioDiasTabela"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h4>Quadro geral de colaboradores</h4>
+              <div style="overflow-x:auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Nome</th>
+                      <th>Função</th>
+                      <th>E-mail / Telefone</th>
+                      <th>Status</th>
+                      <th>Motivo inativação</th>
+                      <th>Escala atual</th>
+                    </tr>
+                  </thead>
+                  <tbody id="relatorioQuadroGeral"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -562,62 +1213,219 @@
     </section>
   </div>
 
+  <!-- MODAL EDITAR COLABORADOR / INATIVAR -->
+  <div id="modalColaborador" class="modal-backdrop" onclick="fecharModalBackdrop(event, 'modalColaborador')">
+    <div class="modal-box">
+      <h3>Editar colaborador</h3>
+      <p class="sub">Atualize dados, senha, folgas ou coloque o colaborador como inativo com motivo.</p>
+
+      <form id="formEditarColaborador">
+        <input type="hidden" id="editColabId" />
+
+        <label for="editColabNome">Nome completo</label>
+        <input id="editColabNome" type="text" required />
+
+        <label for="editColabFuncao">Função / Cargo</label>
+        <input id="editColabFuncao" type="text" required />
+
+        <div class="grid-2" style="gap:10px;">
+          <div>
+            <label for="editColabEmail">E-mail</label>
+            <input id="editColabEmail" type="email" required />
+          </div>
+          <div>
+            <label for="editColabTelefone">Telefone</label>
+            <input id="editColabTelefone" type="tel" />
+          </div>
+        </div>
+
+        <label for="editColabSenha">Senha</label>
+        <input id="editColabSenha" type="text" required />
+
+        <label>Folgas fixas (máx. 2)</label>
+        <div class="dias-grid" id="editChipsFixas"></div>
+
+        <label>Folgas preferenciais</label>
+        <div class="dias-grid" id="editChipsPref"></div>
+
+        <label for="editColabStatus">Situação do colaborador</label>
+        <select id="editColabStatus" onchange="alternarCampoMotivo()">
+          <option value="ativo">Ativo</option>
+          <option value="inativo">Inativo</option>
+        </select>
+
+        <div id="boxMotivoInativo" style="display:none;">
+          <label for="editColabMotivoTipo">Motivo da inativação</label>
+          <select id="editColabMotivoTipo" onchange="alternarMotivoPersonalizado()">
+            <option value="Férias">Férias</option>
+            <option value="Atestado médico">Atestado médico</option>
+            <option value="Licença">Licença</option>
+            <option value="Outro">Outro motivo</option>
+          </select>
+
+          <div id="boxMotivoOutro" style="display:none;">
+            <label for="editColabMotivoTexto">Descreva o motivo</label>
+            <input id="editColabMotivoTexto" type="text" placeholder="Ex.: Licença maternidade, afastamento..." />
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:8px;">
+          <button type="submit" class="btn btn-full">Salvar alterações</button>
+          <button type="button" class="btn btn-sec" onclick="fecharModal('modalColaborador')">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL MEU PERFIL -->
+  <div id="modalPerfil" class="modal-backdrop" onclick="fecharModalBackdrop(event, 'modalPerfil')">
+    <div class="modal-box">
+      <h3>Meu perfil</h3>
+      <p class="sub">Atualize sua foto, telefone, e-mail e senha de acesso.</p>
+
+      <form id="formPerfil">
+        <div class="foto-preview-row">
+          <div id="previewFotoModal" class="foto-preview">E</div>
+          <div style="flex:1;">
+            <label for="inputFotoPerfil">Foto de perfil</label>
+            <input id="inputFotoPerfil" type="file" accept="image/*" style="margin-bottom:0;" onchange="lerArquivoFoto(event)" />
+          </div>
+        </div>
+
+        <label for="perfilNome">Nome</label>
+        <input id="perfilNome" type="text" required />
+
+        <label for="perfilEmail">E-mail</label>
+        <input id="perfilEmail" type="email" required />
+
+        <label for="perfilTelefone">Número de telefone</label>
+        <input id="perfilTelefone" type="tel" placeholder="(00) 00000-0000" />
+
+        <label for="perfilNovaSenha">Nova senha (deixe em branco para manter a atual)</label>
+        <input id="perfilNovaSenha" type="password" placeholder="Digite uma nova senha se quiser alterar" />
+
+        <div style="display:flex; gap:10px; margin-top:6px;">
+          <button type="submit" class="btn btn-full">Salvar alterações</button>
+          <button type="button" class="btn btn-sec" onclick="fecharModal('modalPerfil')">Fechar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
+    const CHAVE_TEMA = 'escala360_tema';
+    const mediaEscuro = window.matchMedia('(prefers-color-scheme: dark)');
+
+    function aplicarTemaEfetivo(preferencia) {
+      const usarEscuro = preferencia === 'escuro' || (preferencia === 'sistema' && mediaEscuro.matches);
+      document.documentElement.setAttribute('data-tema', usarEscuro ? 'escuro' : 'claro');
+    }
+
+    function definirTema(preferencia) {
+      const escolha = ['sistema', 'claro', 'escuro'].includes(preferencia) ? preferencia : 'sistema';
+      localStorage.setItem(CHAVE_TEMA, escolha);
+      document.getElementById('seletorTema').value = escolha;
+      aplicarTemaEfetivo(escolha);
+    }
+
+    mediaEscuro.addEventListener('change', () => {
+      const atual = localStorage.getItem(CHAVE_TEMA) || 'sistema';
+      if (atual === 'sistema') aplicarTemaEfetivo('sistema');
+    });
+
+    definirTema(localStorage.getItem(CHAVE_TEMA) || 'sistema');
+
     const SUPABASE_URL = 'https://xpvhxbmyptgvtcivpfus.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_uDkOlUF5ExFPwmgUf82Gwg_sdIsLhRv';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const DEV_LOGIN = { email: 'dev@escala360.com', senha: '123' };
+    const MASTER_LOGIN = {
+      id: 'master-escala360',
+      nome: 'Desenvolvedor Master',
+      email: 'escala360administrativo@gmail.com',
+      senha: '123',
+      telefone: '',
+      foto_url: ''
+    };
+
     const DIAS_SEMANA = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+    const REGIMES_PADRAO = ['Simples Nacional', 'Lucro Presumido', 'Lucro Real', 'MEI'];
 
     let perfilAtivo = 'empresa';
     let sessao = null;
     let empresasCache = [];
+    let adminsCache = [];
     let funcionariosCache = [];
     let solicitacoesCache = [];
+    let configDemandaCache = {};
+    let fotoTemporariaModal = '';
 
-    function renderChipsDias() {
-      const box = document.getElementById('chipsDias');
-      box.innerHTML = DIAS_SEMANA.map(d => `
-        <label class="dia-chip">
-          <input type="checkbox" name="diaPref" value="${d}" /> ${d}
-        </label>
-      `).join('');
+    function renderChipsFolga(containerId, inputName, selecionados = []) {
+      const box = document.getElementById(containerId);
+      box.innerHTML = DIAS_SEMANA.map(d => {
+        const checked = selecionados.includes(d) ? 'checked' : '';
+        return `
+          <label class="dia-chip">
+            <input type="checkbox" name="${inputName}" value="${d}" ${checked} /> ${d}
+          </label>
+        `;
+      }).join('');
     }
-    renderChipsDias();
 
-    function alternarPreferencias() {
-      const tipo = document.getElementById('funcTipo').value;
-      document.getElementById('boxDias').style.display = tipo === 'Aleatoria' ? 'none' : 'block';
-    }
+    renderChipsFolga('chipsFolgaFixa', 'cadFolgaFixa');
+    renderChipsFolga('chipsFolgaPref', 'cadFolgaPref');
 
-    async function atualizarDicaLogin() {
-      const dica = document.getElementById('dicaLogin');
-      if (perfilAtivo === 'empresa') {
-        dica.innerHTML = `Acesso Dev: <strong>${DEV_LOGIN.email}</strong> / senha <strong>${DEV_LOGIN.senha}</strong> (abre o painel de empresas).`;
-        return;
+    // Limita folgas fixas a no máximo 2 dias no cadastro
+    document.getElementById('chipsFolgaFixa').addEventListener('change', (e) => {
+      if (e.target.name === 'cadFolgaFixa') {
+        const marcados = [...document.querySelectorAll('input[name="cadFolgaFixa"]:checked')];
+        if (marcados.length > 2) {
+          e.target.checked = false;
+          alert('Cada colaborador tem no máximo 2 folgas na semana.');
+        }
       }
+    });
 
-      try {
-        const { data } = await sb.from('funcionarios').select('email, senha').limit(1);
-        const colab = data && data[0];
-        dica.innerHTML = colab
-          ? `Teste Colaborador: <strong>${colab.email}</strong> / senha <strong>${colab.senha}</strong>`
-          : 'Cadastre um colaborador no painel da Empresa primeiro.';
-      } catch (_) {
-        dica.textContent = 'Configure SUPABASE_URL e SUPABASE_KEY para conectar à nuvem.';
-      }
+    function trocarSubAbaFolga(aba) {
+      document.getElementById('btnSubFixa').classList.toggle('ativa', aba === 'fixa');
+      document.getElementById('btnSubPref').classList.toggle('ativa', aba === 'pref');
+      document.getElementById('painelSubFixa').style.display = aba === 'fixa' ? 'block' : 'none';
+      document.getElementById('painelSubPref').style.display = aba === 'pref' ? 'block' : 'none';
     }
-    atualizarDicaLogin();
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('ativo'));
         btn.classList.add('ativo');
         perfilAtivo = btn.dataset.perfil;
-        atualizarDicaLogin();
       });
     });
+
+    function atualizarHeaderSessao() {
+      const chip = document.getElementById('chipUsuario');
+      const btnPerfil = document.getElementById('btnPerfil');
+      const btnSair = document.getElementById('btnSair');
+      const avatar = document.getElementById('avatarTopo');
+      const info = document.getElementById('infoSessao');
+
+      if (!sessao) {
+        chip.style.display = 'none';
+        btnPerfil.style.display = 'none';
+        btnSair.style.display = 'none';
+        return;
+      }
+
+      chip.style.display = 'inline-flex';
+      btnPerfil.style.display = 'inline-block';
+      btnSair.style.display = 'inline-block';
+      info.textContent = sessao.nome;
+
+      if (sessao.foto_url) {
+        avatar.innerHTML = `<img src="${sessao.foto_url}" alt="Foto" style="width:100%;height:100%;object-fit:cover;" />`;
+      } else {
+        avatar.textContent = (sessao.nome || 'U').trim().charAt(0).toUpperCase();
+      }
+    }
 
     document.getElementById('formLogin').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -629,79 +1437,233 @@
       const senha = document.getElementById('loginSenha').value.trim();
 
       if (perfilAtivo === 'empresa') {
-        if (email === DEV_LOGIN.email && senha === DEV_LOGIN.senha) {
-          sessao = { perfil: 'dev', nome: 'Desenvolvedor' };
+        if (email === MASTER_LOGIN.email.toLowerCase() && senha === MASTER_LOGIN.senha) {
+          sessao = {
+            perfil: 'master',
+            id: MASTER_LOGIN.id,
+            nome: MASTER_LOGIN.nome,
+            email: MASTER_LOGIN.email,
+            senha: MASTER_LOGIN.senha,
+            telefone: MASTER_LOGIN.telefone,
+            foto_url: MASTER_LOGIN.foto_url
+          };
+          configurarMenuAdmin();
           abrirPainel('painelDev');
-          await carregarEmpresas();
+          trocarSecaoAdmin('secAdminDashboard');
+          await carregarDadosAdmin();
           return;
         }
 
-        const { data, error } = await sb
+        const { data: adminData } = await sb
+          .from('administradores')
+          .select('*')
+          .ilike('email', email)
+          .eq('senha', senha)
+          .maybeSingle();
+
+        if (adminData) {
+          sessao = {
+            perfil: 'admin',
+            id: adminData.id,
+            nome: adminData.nome,
+            email: adminData.email,
+            senha: adminData.senha,
+            telefone: adminData.telefone || '',
+            foto_url: adminData.foto_url || ''
+          };
+          configurarMenuAdmin();
+          abrirPainel('painelDev');
+          trocarSecaoAdmin('secAdminDashboard');
+          await carregarDadosAdmin();
+          return;
+        }
+
+        const { data: empData, error: empErr } = await sb
           .from('empresas')
           .select('*')
           .ilike('email', email)
           .eq('senha', senha)
           .maybeSingle();
 
-        if (error || !data) return alert('Empresa não encontrada ou senha incorreta.');
-        if (data.status !== 'Ativa') return alert('Esta empresa está bloqueada.');
+        if (empErr || !empData) return alert('Conta não encontrada ou senha incorreta.');
+        if (empData.status !== 'Ativa') return alert('Esta empresa está bloqueada.');
 
-        sessao = { perfil: 'empresa', empresaId: data.id, nome: data.nome };
+        sessao = {
+          perfil: 'empresa',
+          id: empData.id,
+          empresaId: empData.id,
+          nome: empData.nome,
+          email: empData.email,
+          senha: empData.senha,
+          telefone: empData.telefone || '',
+          foto_url: empData.foto_url || '',
+          config_demanda: empData.config_demanda || {}
+        };
         abrirPainel('painelEmpresa');
+        trocarSecaoEmpresa('secEmpDashboard');
         await carregarDadosEmpresa();
         return;
       }
 
-      const { data, error } = await sb
+      const { data: funcData, error: funcErr } = await sb
         .from('funcionarios')
         .select('*')
         .ilike('email', email)
         .eq('senha', senha)
         .maybeSingle();
 
-      if (error || !data) return alert('Colaborador não encontrado ou senha incorreta.');
+      if (funcErr || !funcData) return alert('Colaborador não encontrado ou senha incorreta.');
+      if (funcData.ativo === false) {
+        return alert(`Acesso indisponível: colaborador inativo (${funcData.motivo_inativo || 'sem motivo informado'}).`);
+      }
 
-      sessao = { perfil: 'colaborador', funcId: data.id, empresaId: data.empresa_id, nome: data.nome };
+      sessao = {
+        perfil: 'colaborador',
+        id: funcData.id,
+        funcId: funcData.id,
+        empresaId: funcData.empresa_id,
+        nome: funcData.nome,
+        email: funcData.email,
+        senha: funcData.senha,
+        telefone: funcData.telefone || '',
+        foto_url: funcData.foto_url || ''
+      };
       abrirPainel('painelFunc');
       await carregarDadosFunc();
     });
+
+    function configurarMenuAdmin() {
+      const isMaster = sessao && sessao.perfil === 'master';
+      document.getElementById('btnNavAdmins').style.display = isMaster ? 'flex' : 'none';
+      document.getElementById('tituloBoasVindasAdmin').textContent = isMaster
+        ? 'Dashboard do Desenvolvedor Master'
+        : 'Dashboard do Administrador';
+    }
+
+    function trocarSecaoAdmin(idSecao) {
+      if (idSecao === 'secAdmins' && (!sessao || sessao.perfil !== 'master')) {
+        idSecao = 'secAdminDashboard';
+      }
+      document.querySelectorAll('#painelDev .secao-painel').forEach(s => s.classList.remove('ativa'));
+      document.getElementById(idSecao).classList.add('ativa');
+      document.querySelectorAll('#painelDev .menu-nav-btn').forEach(b => {
+        b.classList.toggle('ativo', b.dataset.secao === idSecao);
+      });
+    }
+
+    function trocarSecaoEmpresa(idSecao) {
+      document.querySelectorAll('#painelEmpresa .secao-painel').forEach(s => s.classList.remove('ativa'));
+      document.getElementById(idSecao).classList.add('ativa');
+      document.querySelectorAll('#painelEmpresa .menu-nav-btn').forEach(b => {
+        b.classList.toggle('ativo', b.dataset.secaoEmp === idSecao);
+      });
+      if (idSecao === 'secCalcularEscala') {
+        renderGradeDemanda();
+        renderEscalasCalculadas();
+      } else if (idSecao === 'secRelatorios') {
+        renderRelatoriosEmpresa();
+      }
+    }
 
     function abrirPainel(idPainel) {
       document.getElementById('telaLogin').style.display = 'none';
       document.querySelectorAll('.painel').forEach(p => p.style.display = 'none');
       document.getElementById(idPainel).style.display = 'block';
-      document.getElementById('btnSair').style.display = 'inline-block';
-      document.getElementById('infoSessao').textContent = `Logado: ${sessao.nome}`;
+      atualizarHeaderSessao();
     }
 
     function sair() {
       sessao = null;
       document.querySelectorAll('.painel').forEach(p => p.style.display = 'none');
       document.getElementById('telaLogin').style.display = 'grid';
-      document.getElementById('btnSair').style.display = 'none';
-      document.getElementById('infoSessao').textContent = 'Acesso inicial';
       document.getElementById('formLogin').reset();
-      atualizarDicaLogin();
+      atualizarHeaderSessao();
     }
 
-    // --- DESENVOLVEDOR ---
+    // --- ADMIN / MASTER ---
+    async function carregarDadosAdmin() {
+      const [{ data: emps, error: empErr }, { data: adms, error: admErr }] = await Promise.all([
+        sb.from('empresas').select('*').order('criado_em', { ascending: false }),
+        sb.from('administradores').select('*').order('criado_em', { ascending: false })
+      ]);
+
+      if (!empErr) empresasCache = emps || [];
+      if (!admErr) adminsCache = adms || [];
+
+      renderDashboardAdmin();
+      renderEmpresas();
+      renderAdmins();
+    }
+
+    function renderDashboardAdmin() {
+      const total = empresasCache.length;
+      const ativas = empresasCache.filter(e => e.status === 'Ativa').length;
+      const bloqueadas = empresasCache.filter(e => e.status !== 'Ativa').length;
+
+      document.getElementById('kpiTotalEmpresas').textContent = total;
+      document.getElementById('kpiEmpresasAtivas').textContent = ativas;
+      document.getElementById('kpiEmpresasBloqueadas').textContent = bloqueadas;
+      document.getElementById('kpiTotalAdmins').textContent = adminsCache.length;
+
+      const contagemRegime = {};
+      REGIMES_PADRAO.forEach(r => { contagemRegime[r] = 0; });
+      empresasCache.forEach(emp => {
+        const reg = emp.regime_tributario || 'Simples Nacional';
+        contagemRegime[reg] = (contagemRegime[reg] || 0) + 1;
+      });
+
+      const graficoRegime = document.getElementById('graficoRegime');
+      if (total === 0) {
+        graficoRegime.innerHTML = '<p class="sub">Nenhuma empresa cadastrada ainda.</p>';
+      } else {
+        graficoRegime.innerHTML = Object.entries(contagemRegime).map(([regime, qtd]) => {
+          const pct = Math.round((qtd / total) * 100);
+          return `
+            <div class="barra-item">
+              <div class="barra-topo"><span>${regime}</span><span>${qtd} (${pct}%)</span></div>
+              <div class="barra-trilha"><div class="barra-preenchida" style="width:${pct}%"></div></div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const graficoStatus = document.getElementById('graficoStatus');
+      const pctAtivas = total > 0 ? Math.round((ativas / total) * 100) : 0;
+      const pctBloq = total > 0 ? 100 - pctAtivas : 0;
+      const anguloAtivas = total > 0 ? (ativas / total) * 360 : 0;
+
+      graficoStatus.innerHTML = `
+        <div style="width:128px;height:128px;border-radius:50%;background:${
+          total === 0
+            ? 'var(--azul-claro)'
+            : `conic-gradient(#0066e6 0deg ${anguloAtivas}deg, #d9534f ${anguloAtivas}deg 360deg)`
+        };display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <div style="width:74px;height:74px;border-radius:50%;background:var(--branco);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;">
+            ${total}
+          </div>
+        </div>
+        <div>
+          <div class="legenda-item"><span class="ponto-cor" style="background:#0066e6;"></span><span>Ativas: <strong>${ativas}</strong> (${pctAtivas}%)</span></div>
+          <div class="legenda-item"><span class="ponto-cor" style="background:#d9534f;"></span><span>Bloqueadas: <strong>${bloqueadas}</strong> (${pctBloq}%)</span></div>
+        </div>
+      `;
+    }
+
     document.getElementById('formEmpresa').addEventListener('submit', async (e) => {
       e.preventDefault();
       const idInput = document.getElementById('empId').value;
       const nome = document.getElementById('empNome').value.trim();
+      const regime_tributario = document.getElementById('empRegime').value;
       const email = document.getElementById('empEmail').value.trim().toLowerCase();
       const senha = document.getElementById('empSenha').value.trim();
       const status = document.getElementById('empStatus').value;
       const id = idInput || ('emp-' + Date.now());
 
-      const { error } = await sb
-        .from('empresas')
-        .upsert({ id, nome, email, senha, status }, { onConflict: 'id' });
-
+      const { error } = await sb.from('empresas').upsert({ id, nome, regime_tributario, email, senha, status }, { onConflict: 'id' });
       if (error) return alert('Erro ao salvar empresa: ' + error.message);
 
       limparFormEmpresa();
-      await carregarEmpresas();
+      await carregarDadosAdmin();
     });
 
     function editarEmpresa(id) {
@@ -709,6 +1671,7 @@
       if (!emp) return;
       document.getElementById('empId').value = emp.id;
       document.getElementById('empNome').value = emp.nome;
+      document.getElementById('empRegime').value = emp.regime_tributario || 'Simples Nacional';
       document.getElementById('empEmail').value = emp.email;
       document.getElementById('empSenha').value = emp.senha;
       document.getElementById('empStatus').value = emp.status;
@@ -721,118 +1684,158 @@
       document.getElementById('tituloFormEmpresa').textContent = 'Nova empresa';
     }
 
-    async function carregarEmpresas() {
-      const { data, error } = await sb.from('empresas').select('*').order('criado_em', { ascending: false });
-      if (error) return alert('Erro ao carregar empresas: ' + error.message);
-      empresasCache = data || [];
-      renderEmpresas();
-    }
-
     function renderEmpresas() {
       const tbody = document.getElementById('listaEmpresas');
       tbody.innerHTML = empresasCache.map(emp => `
         <tr>
-          <td><strong>${emp.nome}</strong></td>
-          <td>${emp.email}</td>
+          <td><strong>${emp.nome}</strong><br><small style="color:var(--texto-suave)">${emp.email}</small></td>
+          <td>${emp.regime_tributario || 'Simples Nacional'}</td>
           <td><span class="badge ${emp.status === 'Ativa' ? 'b-ok' : 'b-err'}">${emp.status}</span></td>
           <td><button class="btn btn-sec btn-sm" onclick="editarEmpresa('${emp.id}')">Editar</button></td>
         </tr>
       `).join('') || '<tr><td colspan="4">Nenhuma empresa cadastrada.</td></tr>';
     }
 
-    // --- EMPRESA & ESCALAS ---
-    function calcularEscalaFunc(tipo, qtdDias, diasEscolhidos) {
-      const qtd = Math.max(1, Math.min(7, Number(qtdDias) || 5));
-      const escolhidos = Array.isArray(diasEscolhidos) ? diasEscolhidos : [];
-
-      if (tipo === 'Fixa') {
-        const base = escolhidos.length ? escolhidos : DIAS_SEMANA.slice(0, qtd);
-        return base.slice(0, qtd);
-      }
-      if (tipo === 'Preferencial') {
-        const resto = DIAS_SEMANA.filter(d => !escolhidos.includes(d));
-        return [...escolhidos, ...resto].slice(0, qtd);
-      }
-      const embaralhado = [...DIAS_SEMANA].sort(() => Math.random() - 0.5);
-      return embaralhado.slice(0, qtd).sort((a, b) => DIAS_SEMANA.indexOf(a) - DIAS_SEMANA.indexOf(b));
-    }
-
-    document.getElementById('formFunc').addEventListener('submit', async (e) => {
+    document.getElementById('formAdmin').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const nome = document.getElementById('funcNome').value.trim();
-      const email = document.getElementById('funcEmail').value.trim().toLowerCase();
-      const senha = document.getElementById('funcSenha').value.trim();
-      const tipo = document.getElementById('funcTipo').value;
-      const qtd_dias = Number(document.getElementById('funcQtdDias').value);
-      const dias_escolhidos = [...document.querySelectorAll('input[name="diaPref"]:checked')].map(c => c.value);
-      const escala_atual = calcularEscalaFunc(tipo, qtd_dias, dias_escolhidos);
+      if (!sessao || sessao.perfil !== 'master') return alert('Apenas a conta Master pode cadastrar administradores.');
+      const nome = document.getElementById('admNome').value.trim();
+      const email = document.getElementById('admEmail').value.trim().toLowerCase();
+      const senha = document.getElementById('admSenha').value.trim();
 
-      const { error } = await sb.from('funcionarios').insert({
-        id: 'func-' + Date.now(),
-        empresa_id: sessao.empresaId,
+      const { error } = await sb.from('administradores').insert({
+        id: 'adm-' + Date.now(),
         nome,
         email,
         senha,
-        tipo,
-        qtd_dias,
-        dias_escolhidos,
-        escala_atual
+        status: 'Ativo'
       });
+      if (error) return alert('Erro ao cadastrar administrador: ' + error.message);
 
-      if (error) return alert('Erro ao cadastrar colaborador: ' + error.message);
-
-      document.getElementById('formFunc').reset();
-      alternarPreferencias();
-      await carregarDadosEmpresa();
-      await atualizarDicaLogin();
+      document.getElementById('formAdmin').reset();
+      await carregarDadosAdmin();
     });
 
-    async function gerarEscalasEmpresa() {
-      for (const f of funcionariosCache) {
-        const novaEscala = calcularEscalaFunc(f.tipo, f.qtd_dias, f.dias_escolhidos);
-        await sb.from('funcionarios').update({ escala_atual: novaEscala }).eq('id', f.id);
-      }
-      await carregarDadosEmpresa();
+    async function excluirAdmin(adminId) {
+      if (!sessao || sessao.perfil !== 'master') return alert('Apenas a conta Master pode excluir administradores.');
+      if (!confirm('Deseja realmente excluir este administrador?')) return;
+      const { error } = await sb.from('administradores').delete().eq('id', adminId);
+      if (error) return alert('Erro ao excluir administrador: ' + error.message);
+      await carregarDadosAdmin();
     }
 
-    async function regenerarUmFunc(funcId) {
-      const f = funcionariosCache.find(x => x.id === funcId);
-      if (!f) return;
-      const novaEscala = calcularEscalaFunc(f.tipo, f.qtd_dias, f.dias_escolhidos);
-      await sb.from('funcionarios').update({ escala_atual: novaEscala }).eq('id', f.id);
-      await carregarDadosEmpresa();
+    function renderAdmins() {
+      const tbody = document.getElementById('listaAdmins');
+      const isMaster = sessao && sessao.perfil === 'master';
+      tbody.innerHTML = adminsCache.map(adm => `
+        <tr>
+          <td><strong>${adm.nome}</strong></td>
+          <td>${adm.email}</td>
+          <td>
+            ${isMaster
+              ? `<button class="btn btn-perigo btn-sm" onclick="excluirAdmin('${adm.id}')">Excluir</button>`
+              : '<span style="color:var(--texto-suave);font-size:0.8rem;">Restrito ao Master</span>'
+            }
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="3">Nenhum administrador cadastrado.</td></tr>';
     }
 
-    async function responderSolicitacao(solId, status) {
-      const { error } = await sb.from('solicitacoes').update({ status }).eq('id', solId);
-      if (error) return alert('Erro ao atualizar solicitação: ' + error.message);
-      await carregarDadosEmpresa();
-    }
-
+    // --- EMPRESA: DADOS, DASHBOARD, CADASTRO, ESCALAS E RELATÓRIOS ---
     async function carregarDadosEmpresa() {
-      document.getElementById('nomeEmpresaTopo').textContent = `Painel — ${sessao.nome}`;
+      document.getElementById('nomeEmpresaTopo').textContent = `Dashboard — ${sessao.nome}`;
+      document.getElementById('menuEmpresaTitulo').textContent = sessao.nome;
 
-      const [{ data: funcs }, { data: sols }] = await Promise.all([
+      const [{ data: funcs }, { data: sols }, { data: empRow }] = await Promise.all([
         sb.from('funcionarios').select('*').eq('empresa_id', sessao.empresaId).order('criado_em', { ascending: true }),
-        sb.from('solicitacoes').select('*').eq('empresa_id', sessao.empresaId).order('criado_em', { ascending: false })
+        sb.from('solicitacoes').select('*').eq('empresa_id', sessao.empresaId).order('criado_em', { ascending: false }),
+        sb.from('empresas').select('config_demanda').eq('id', sessao.empresaId).maybeSingle()
       ]);
 
-      funcionariosCache = funcs || [];
+      funcionariosCache = (funcs || []).map(f => ({
+        ...f,
+        funcao: f.funcao || f.tipo || 'Operacional',
+        folgas_fixas: Array.isArray(f.folgas_fixas) ? f.folgas_fixas : [],
+        folgas_preferenciais: Array.isArray(f.folgas_preferenciais) ? f.folgas_preferenciais : [],
+        escala_atual: Array.isArray(f.escala_atual) ? f.escala_atual : [],
+        ativo: f.ativo !== false,
+        motivo_inativo: f.motivo_inativo || ''
+      }));
+
       solicitacoesCache = sols || [];
-      renderEmpresaPainel();
+      configDemandaCache = (empRow && empRow.config_demanda) || sessao.config_demanda || {};
+
+      renderDashboardEmpresa();
+      renderColaboradoresCompletos();
+      renderGradeDemanda();
+      renderEscalasCalculadas();
+      renderRelatoriosEmpresa();
     }
 
-    function renderEmpresaPainel() {
-      const tbody = document.getElementById('listaEscalasEmpresa');
-      tbody.innerHTML = funcionariosCache.map(f => `
-        <tr>
-          <td><strong>${f.nome}</strong><br><small style="color:var(--texto-suave)">${f.email}</small></td>
-          <td>${f.tipo}</td>
-          <td>${(f.escala_atual || []).join(', ') || '—'}</td>
-          <td><button class="btn btn-sec btn-sm" onclick="regenerarUmFunc('${f.id}')">Recalcular</button></td>
-        </tr>
-      `).join('') || '<tr><td colspan="4">Nenhum colaborador cadastrado nesta empresa.</td></tr>';
+    function obterFolgasDoColaborador(colab) {
+      const escala = Array.isArray(colab.escala_atual) ? colab.escala_atual : [];
+      if (escala.length === 5) {
+        return DIAS_SEMANA.filter(d => !escala.includes(d));
+      }
+      return colab.folgas_fixas || [];
+    }
 
+    function renderDashboardEmpresa() {
+      const total = funcionariosCache.length;
+      const ativos = funcionariosCache.filter(f => f.ativo);
+      const inativos = funcionariosCache.filter(f => !f.ativo);
+      const pendentes = solicitacoesCache.filter(s => s.status === 'Pendente').length;
+
+      document.getElementById('kpiEmpTotalColab').textContent = total;
+      document.getElementById('kpiEmpAtivos').textContent = ativos.length;
+      document.getElementById('kpiEmpInativos').textContent = inativos.length;
+      document.getElementById('kpiEmpSolicPendentes').textContent = pendentes;
+
+      // Gráfico por função (ativos)
+      const porFuncao = {};
+      ativos.forEach(f => {
+        const fn = f.funcao || 'Operacional';
+        porFuncao[fn] = (porFuncao[fn] || 0) + 1;
+      });
+
+      const elFunc = document.getElementById('graficoEmpFuncoes');
+      const entriesFunc = Object.entries(porFuncao);
+      if (entriesFunc.length === 0) {
+        elFunc.innerHTML = '<p class="sub">Nenhum colaborador ativo cadastrado.</p>';
+      } else {
+        elFunc.innerHTML = entriesFunc.map(([fn, qtd]) => {
+          const pct = Math.round((qtd / ativos.length) * 100);
+          return `
+            <div class="barra-item">
+              <div class="barra-topo"><span>${fn}</span><span>${qtd} (${pct}%)</span></div>
+              <div class="barra-trilha"><div class="barra-preenchida" style="width:${pct}%"></div></div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Gráfico diário: escala vs folga
+      const elDias = document.getElementById('graficoEmpDias');
+      if (ativos.length === 0) {
+        elDias.innerHTML = '<p class="sub">Cadastre colaboradores ativos para ver a distribuição diária.</p>';
+      } else {
+        elDias.innerHTML = DIAS_SEMANA.map(dia => {
+          const emEscala = ativos.filter(f => (f.escala_atual || []).includes(dia)).length;
+          const deFolga = Math.max(0, ativos.length - emEscala);
+          const pctEscala = Math.round((emEscala / ativos.length) * 100);
+          return `
+            <div class="barra-item">
+              <div class="barra-topo">
+                <span>${dia}</span>
+                <span>Escala: <strong>${emEscala}</strong> | Folga: <strong>${deFolga}</strong></span>
+              </div>
+              <div class="barra-trilha"><div class="barra-preenchida" style="width:${pctEscala}%"></div></div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Solicitações
       const tbodySol = document.getElementById('listaSolicitacoesEmpresa');
       tbodySol.innerHTML = solicitacoesCache.map(s => {
         const badgeCls = s.status === 'Aprovada' ? 'b-ok' : s.status === 'Recusada' ? 'b-err' : 'b-warn';
@@ -849,6 +1852,405 @@
           </tr>
         `;
       }).join('') || '<tr><td colspan="5">Nenhuma solicitação no momento.</td></tr>';
+    }
+
+    document.getElementById('formFunc').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nome = document.getElementById('funcNome').value.trim();
+      const funcao = document.getElementById('funcFuncao').value.trim() || 'Operacional';
+      const email = document.getElementById('funcEmail').value.trim().toLowerCase();
+      const telefone = document.getElementById('funcTelefone').value.trim();
+      const senha = document.getElementById('funcSenha').value.trim();
+      const folgas_fixas = [...document.querySelectorAll('input[name="cadFolgaFixa"]:checked')].map(c => c.value).slice(0, 2);
+      const folgas_preferenciais = [...document.querySelectorAll('input[name="cadFolgaPref"]:checked')].map(c => c.value);
+
+      const folgasIniciais = [...folgas_fixas];
+      const escalaInicial = DIAS_SEMANA.filter(d => !folgasIniciais.includes(d)).slice(0, 5);
+
+      const { error } = await sb.from('funcionarios').insert({
+        id: 'func-' + Date.now(),
+        empresa_id: sessao.empresaId,
+        nome,
+        funcao,
+        tipo: funcao,
+        email,
+        telefone,
+        senha,
+        qtd_dias: 5,
+        folgas_fixas,
+        folgas_preferenciais,
+        dias_escolhidos: folgas_preferenciais,
+        escala_atual: escalaInicial,
+        ativo: true,
+        motivo_inativo: ''
+      });
+
+      if (error) return alert('Erro ao cadastrar colaborador: ' + error.message);
+
+      document.getElementById('formFunc').reset();
+      renderChipsFolga('chipsFolgaFixa', 'cadFolgaFixa');
+      renderChipsFolga('chipsFolgaPref', 'cadFolgaPref');
+      trocarSubAbaFolga('fixa');
+      await carregarDadosEmpresa();
+      alert('Colaborador cadastrado com sucesso!');
+    });
+
+    function obterFuncoesExistentes() {
+      const set = new Set(['Operacional']);
+      funcionariosCache.forEach(f => {
+        if (f.funcao) set.add(f.funcao.trim());
+      });
+      return [...set];
+    }
+
+    function renderGradeDemanda() {
+      const box = document.getElementById('gradeDemandaDias');
+      const funcoes = obterFuncoesExistentes();
+
+      box.innerHTML = DIAS_SEMANA.map(dia => {
+        const demDia = configDemandaCache[dia] || {};
+        return `
+          <div class="demanda-dia-box">
+            <strong>${dia}</strong>
+            <div class="demanda-inputs">
+              ${funcoes.map(fn => {
+                const val = Number(demDia[fn] || 0);
+                return `
+                  <div>
+                    <label style="font-size:0.78rem;margin-bottom:3px;">${fn}</label>
+                    <input type="number" min="0" max="50" value="${val}" data-dem-dia="${dia}" data-dem-func="${fn}" />
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function lerDemandaDaTela() {
+      const mapa = {};
+      DIAS_SEMANA.forEach(d => { mapa[d] = {}; });
+      document.querySelectorAll('input[data-dem-dia]').forEach(inp => {
+        const dia = inp.dataset.demDia;
+        const fn = inp.dataset.demFunc;
+        mapa[dia][fn] = Math.max(0, Number(inp.value) || 0);
+      });
+      return mapa;
+    }
+
+    async function salvarPreInformacaoDemanda() {
+      configDemandaCache = lerDemandaDaTela();
+      sessao.config_demanda = configDemandaCache;
+      const { error } = await sb.from('empresas').update({ config_demanda: configDemandaCache }).eq('id', sessao.empresaId);
+      if (error) {
+        alert('Pré-informação aplicada na sessão (para salvar permanente no banco, rode o ALTER TABLE de config_demanda).');
+      } else {
+        alert('Pré-informação salva com sucesso!');
+      }
+    }
+
+    async function executarCalculoEscalaCompleta() {
+      configDemandaCache = lerDemandaDaTela();
+      sessao.config_demanda = configDemandaCache;
+      await sb.from('empresas').update({ config_demanda: configDemandaCache }).eq('id', sessao.empresaId);
+
+      const ativos = funcionariosCache.filter(f => f.ativo);
+      if (ativos.length === 0) {
+        return alert('Não há colaboradores ativos para calcular a escala.');
+      }
+
+      // Inicializa folgas de cada colaborador ativo: começa pelas folgas fixas (até 2)
+      const planoFolgas = {};
+      const convocadosPorFunc = {};
+
+      ativos.forEach(f => {
+        const fixas = (f.folgas_fixas || []).slice(0, 2);
+        planoFolgas[f.id] = new Set(fixas);
+        convocadosPorFunc[f.id] = [];
+      });
+
+      // Para cada dia e função, tenta respeitar folgas preferenciais, mas convoca se faltar gente
+      DIAS_SEMANA.forEach(dia => {
+        const demDia = configDemandaCache[dia] || {};
+        const funcoes = obterFuncoesExistentes();
+
+        funcoes.forEach(fn => {
+          const necessaria = Number(demDia[fn] || 0);
+          if (necessaria <= 0) return;
+
+          const elegiveis = ativos.filter(f => (f.funcao || 'Operacional') === fn && !planoFolgas[f.id].has(dia));
+          // Prioriza quem NÃO marcou preferência de folga neste dia
+          const semPref = elegiveis.filter(f => !(f.folgas_preferenciais || []).includes(dia));
+          const comPref = elegiveis.filter(f => (f.folgas_preferenciais || []).includes(dia));
+
+          let alocados = 0;
+          for (const colab of semPref) {
+            if (alocados >= necessaria) break;
+            if ((7 - planoFolgas[colab.id].size) > 5) {
+              // Já tem 2 folgas, então trabalha normalmente neste dia
+              alocados++;
+            }
+          }
+
+          // Se ainda falta gente na função neste dia, convoca quem marcou folga preferencial no dia
+          for (const colab of comPref) {
+            if (alocados >= necessaria) break;
+            convocadosPorFunc[colab.id].push(dia);
+            alocados++;
+          }
+        });
+      });
+
+      // Completa obrigatoriamente 2 folgas semanais para cada colaborador ativo
+      ativos.forEach(f => {
+        const setFolgas = planoFolgas[f.id];
+        const prefs = (f.folgas_preferenciais || []).filter(d => !setFolgas.has(d));
+
+        // 1º tenta completar com dias preferenciais não fixos
+        for (const d of prefs) {
+          if (setFolgas.size >= 2) break;
+          setFolgas.add(d);
+        }
+
+        // 2º completa aleatoriamente até somar exatamente 2 folgas na semana
+        const candidatosRestantes = DIAS_SEMANA.filter(d => !setFolgas.has(d)).sort(() => Math.random() - 0.5);
+        for (const d of candidatosRestantes) {
+          if (setFolgas.size >= 2) break;
+          setFolgas.add(d);
+        }
+
+        const escalaFinal = DIAS_SEMANA.filter(d => !setFolgas.has(d));
+        f.escala_atual = escalaFinal;
+        f._convocados = convocadosPorFunc[f.id] || [];
+      });
+
+      for (const f of ativos) {
+        await sb.from('funcionarios').update({ escala_atual: f.escala_atual }).eq('id', f.id);
+      }
+
+      renderDashboardEmpresa();
+      renderEscalasCalculadas();
+      renderColaboradoresCompletos();
+      renderRelatoriosEmpresa();
+      alert('Escala semanal calculada com sucesso!');
+    }
+
+    function renderEscalasCalculadas() {
+      const tbody = document.getElementById('listaEscalasCalculadas');
+      const ativos = funcionariosCache.filter(f => f.ativo);
+
+      tbody.innerHTML = ativos.map(f => {
+        const folgas = obterFolgasDoColaborador(f);
+        const conv = (f._convocados || []).join(', ');
+        return `
+          <tr>
+            <td><strong>${f.nome}</strong></td>
+            <td>${f.funcao}</td>
+            <td>
+              <small>Fixas: ${(f.folgas_fixas || []).join(', ') || 'Nenhuma'}</small><br>
+              <small>Pref.: ${(f.folgas_preferenciais || []).join(', ') || 'Nenhuma'}</small>
+            </td>
+            <td><span class="badge b-ok">${(f.escala_atual || []).join(', ') || '—'}</span></td>
+            <td>
+              ${folgas.join(', ') || '—'}
+              ${conv ? `<br><span class="badge b-warn">Convocado: ${conv}</span>` : ''}
+            </td>
+            <td><button class="btn btn-sec btn-sm" onclick="abrirModalEditarColaborador('${f.id}')">Editar</button></td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="6">Nenhum colaborador ativo.</td></tr>';
+    }
+
+    // --- COLABORADORES CADASTRADOS / EDIÇÃO / INATIVAÇÃO ---
+    function renderColaboradoresCompletos() {
+      const tbody = document.getElementById('listaColaboradoresCompleta');
+      tbody.innerHTML = funcionariosCache.map(f => {
+        const statusBadge = f.ativo
+          ? '<span class="badge b-ok">Ativo</span>'
+          : `<span class="badge b-err">Inativo</span><br><small style="color:var(--texto-suave)">Motivo: ${f.motivo_inativo || 'Não informado'}</small>`;
+
+        return `
+          <tr>
+            <td><strong>${f.nome}</strong></td>
+            <td>${f.funcao}</td>
+            <td>${f.email}<br><small style="color:var(--texto-suave)">${f.telefone || 'Sem telefone'}</small></td>
+            <td>
+              <small>Fixas: ${(f.folgas_fixas || []).join(', ') || '—'}</small><br>
+              <small>Pref.: ${(f.folgas_preferenciais || []).join(', ') || '—'}</small>
+            </td>
+            <td>${statusBadge}</td>
+            <td>
+              <button class="btn btn-sec btn-sm" onclick="abrirModalEditarColaborador('${f.id}')">Editar / Status</button>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="6">Nenhum colaborador cadastrado.</td></tr>';
+    }
+
+    function abrirModalEditarColaborador(funcId) {
+      const f = funcionariosCache.find(x => x.id === funcId);
+      if (!f) return;
+
+      document.getElementById('editColabId').value = f.id;
+      document.getElementById('editColabNome').value = f.nome;
+      document.getElementById('editColabFuncao').value = f.funcao || 'Operacional';
+      document.getElementById('editColabEmail').value = f.email;
+      document.getElementById('editColabTelefone').value = f.telefone || '';
+      document.getElementById('editColabSenha').value = f.senha;
+
+      renderChipsFolga('editChipsFixas', 'editFolgaFixa', f.folgas_fixas || []);
+      renderChipsFolga('editChipsPref', 'editFolgaPref', f.folgas_preferenciais || []);
+
+      document.getElementById('editColabStatus').value = f.ativo ? 'ativo' : 'inativo';
+      const motivosPadrao = ['Férias', 'Atestado médico', 'Licença'];
+      if (motivosPadrao.includes(f.motivo_inativo)) {
+        document.getElementById('editColabMotivoTipo').value = f.motivo_inativo;
+        document.getElementById('editColabMotivoTexto').value = '';
+      } else if (f.motivo_inativo) {
+        document.getElementById('editColabMotivoTipo').value = 'Outro';
+        document.getElementById('editColabMotivoTexto').value = f.motivo_inativo;
+      } else {
+        document.getElementById('editColabMotivoTipo').value = 'Férias';
+        document.getElementById('editColabMotivoTexto').value = '';
+      }
+
+      alternarCampoMotivo();
+      alternarMotivoPersonalizado();
+      document.getElementById('modalColaborador').classList.add('aberto');
+    }
+
+    function alternarCampoMotivo() {
+      const isInativo = document.getElementById('editColabStatus').value === 'inativo';
+      document.getElementById('boxMotivoInativo').style.display = isInativo ? 'block' : 'none';
+    }
+
+    function alternarMotivoPersonalizado() {
+      const tipo = document.getElementById('editColabMotivoTipo').value;
+      document.getElementById('boxMotivoOutro').style.display = tipo === 'Outro' ? 'block' : 'none';
+    }
+
+    document.getElementById('formEditarColaborador').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editColabId').value;
+      const nome = document.getElementById('editColabNome').value.trim();
+      const funcao = document.getElementById('editColabFuncao').value.trim() || 'Operacional';
+      const email = document.getElementById('editColabEmail').value.trim().toLowerCase();
+      const telefone = document.getElementById('editColabTelefone').value.trim();
+      const senha = document.getElementById('editColabSenha').value.trim();
+      const folgas_fixas = [...document.querySelectorAll('input[name="editFolgaFixa"]:checked')].map(c => c.value).slice(0, 2);
+      const folgas_preferenciais = [...document.querySelectorAll('input[name="editFolgaPref"]:checked')].map(c => c.value);
+      const ativo = document.getElementById('editColabStatus').value === 'ativo';
+
+      let motivo_inativo = '';
+      if (!ativo) {
+        const tipoMotivo = document.getElementById('editColabMotivoTipo').value;
+        motivo_inativo = tipoMotivo === 'Outro'
+          ? (document.getElementById('editColabMotivoTexto').value.trim() || 'Afastamento')
+          : tipoMotivo;
+      }
+
+      const escalaAtualizada = ativo
+        ? DIAS_SEMANA.filter(d => !folgas_fixas.includes(d)).slice(0, 5)
+        : [];
+
+      const { error } = await sb.from('funcionarios').update({
+        nome,
+        funcao,
+        tipo: funcao,
+        email,
+        telefone,
+        senha,
+        folgas_fixas,
+        folgas_preferenciais,
+        dias_escolhidos: folgas_preferenciais,
+        escala_atual: escalaAtualizada,
+        ativo,
+        motivo_inativo
+      }).eq('id', id);
+
+      if (error) return alert('Erro ao atualizar colaborador: ' + error.message);
+
+      fecharModal('modalColaborador');
+      await carregarDadosEmpresa();
+      alert('Colaborador atualizado!');
+    });
+
+    // --- RELATÓRIOS ---
+    function renderRelatoriosEmpresa() {
+      const ativos = funcionariosCache.filter(f => f.ativo);
+      const mapaFunc = {};
+      ativos.forEach(f => {
+        const fn = f.funcao || 'Operacional';
+        mapaFunc[fn] = (mapaFunc[fn] || 0) + 1;
+      });
+
+      document.getElementById('relatorioFuncoesTabela').innerHTML = `
+        <table>
+          <thead><tr><th>Função</th><th>Ativos</th></tr></thead>
+          <tbody>
+            ${Object.entries(mapaFunc).map(([fn, qtd]) => `<tr><td>${fn}</td><td><strong>${qtd}</strong></td></tr>`).join('') || '<tr><td colspan="2">Sem dados</td></tr>'}
+          </tbody>
+        </table>
+      `;
+
+      document.getElementById('relatorioDiasTabela').innerHTML = `
+        <table>
+          <thead><tr><th>Dia</th><th>Em escala</th><th>De folga</th></tr></thead>
+          <tbody>
+            ${DIAS_SEMANA.map(d => {
+              const esc = ativos.filter(f => (f.escala_atual || []).includes(d)).length;
+              const fol = Math.max(0, ativos.length - esc);
+              return `<tr><td>${d}</td><td>${esc}</td><td>${fol}</td></tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+
+      document.getElementById('relatorioQuadroGeral').innerHTML = funcionariosCache.map(f => `
+        <tr>
+          <td><strong>${f.nome}</strong></td>
+          <td>${f.funcao}</td>
+          <td>${f.email}<br><small>${f.telefone || '—'}</small></td>
+          <td>${f.ativo ? '<span class="badge b-ok">Ativo</span>' : '<span class="badge b-err">Inativo</span>'}</td>
+          <td>${f.ativo ? '—' : (f.motivo_inativo || 'Não informado')}</td>
+          <td>${(f.escala_atual || []).join(', ') || '—'}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="6">Nenhum colaborador cadastrado.</td></tr>';
+    }
+
+    function exportarRelatorioCSV() {
+      const linhas = [
+        ['Nome', 'Funcao', 'Email', 'Telefone', 'Status', 'Motivo_Inativo', 'Folgas_Fixas', 'Folgas_Preferenciais', 'Escala_Atual'].join(';')
+      ];
+
+      funcionariosCache.forEach(f => {
+        linhas.push([
+          `"${(f.nome || '').replaceAll('"', '""')}"`,
+          `"${(f.funcao || '').replaceAll('"', '""')}"`,
+          `"${(f.email || '').replaceAll('"', '""')}"`,
+          `"${(f.telefone || '').replaceAll('"', '""')}"`,
+          f.ativo ? 'Ativo' : 'Inativo',
+          `"${(f.motivo_inativo || '').replaceAll('"', '""')}"`,
+          `"${(f.folgas_fixas || []).join(', ')}"`,
+          `"${(f.folgas_preferenciais || []).join(', ')}"`,
+          `"${(f.escala_atual || []).join(', ')}"`
+        ].join(';'));
+      });
+
+      const blob = new Blob(['\uFEFF' + linhas.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `relatorio-escala360-${(sessao.nome || 'empresa').toLowerCase().replaceAll(' ', '-')}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function responderSolicitacao(solId, status) {
+      const { error } = await sb.from('solicitacoes').update({ status }).eq('id', solId);
+      if (error) return alert('Erro ao atualizar solicitação: ' + error.message);
+      await carregarDadosEmpresa();
     }
 
     // --- COLABORADOR ---
@@ -881,7 +2283,7 @@
 
       document.getElementById('nomeFuncTopo').textContent = `Olá, ${sessao.nome}`;
       document.getElementById('resumoEscalaFunc').innerHTML = func
-        ? `<strong>Tipo de escala:</strong> ${func.tipo} &nbsp;|&nbsp; <strong>Dias escalados:</strong> <span class="badge b-ok">${(func.escala_atual || []).join(', ') || 'A definir'}</span>`
+        ? `<strong>Função:</strong> ${func.funcao || func.tipo || 'Operacional'} &nbsp;|&nbsp; <strong>Dias escalados:</strong> <span class="badge b-ok">${(func.escala_atual || []).join(', ') || 'A definir'}</span>`
         : '';
 
       document.getElementById('listaSolicitacoesFunc').innerHTML = (sols || []).map(s => {
@@ -895,6 +2297,91 @@
         `;
       }).join('') || '<tr><td colspan="3">Você ainda não enviou solicitações.</td></tr>';
     }
+
+    // --- MODAIS & PERFIL ---
+    function fecharModal(idModal) {
+      document.getElementById(idModal).classList.remove('aberto');
+    }
+
+    function fecharModalBackdrop(event, idModal) {
+      if (event.target.id === idModal) fecharModal(idModal);
+    }
+
+    function atualizarPreviewFotoModal(nome, foto) {
+      const box = document.getElementById('previewFotoModal');
+      if (foto) {
+        box.innerHTML = `<img src="${foto}" alt="Preview" style="width:100%;height:100%;object-fit:cover;" />`;
+      } else {
+        box.textContent = (nome || 'U').trim().charAt(0).toUpperCase();
+      }
+    }
+
+    function lerArquivoFoto(event) {
+      const arquivo = event.target.files && event.target.files[0];
+      if (!arquivo) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        fotoTemporariaModal = String(reader.result || '');
+        atualizarPreviewFotoModal(document.getElementById('perfilNome').value, fotoTemporariaModal);
+      };
+      reader.readAsDataURL(arquivo);
+    }
+
+    function abrirModalPerfil() {
+      if (!sessao) return;
+      fotoTemporariaModal = sessao.foto_url || '';
+      document.getElementById('perfilNome').value = sessao.nome || '';
+      document.getElementById('perfilEmail').value = sessao.email || '';
+      document.getElementById('perfilTelefone').value = sessao.telefone || '';
+      document.getElementById('perfilNovaSenha').value = '';
+      document.getElementById('inputFotoPerfil').value = '';
+      atualizarPreviewFotoModal(sessao.nome, fotoTemporariaModal);
+      document.getElementById('modalPerfil').classList.add('aberto');
+    }
+
+    document.getElementById('formPerfil').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!sessao) return;
+
+      const novoNome = document.getElementById('perfilNome').value.trim();
+      const novoEmail = document.getElementById('perfilEmail').value.trim().toLowerCase();
+      const novoTelefone = document.getElementById('perfilTelefone').value.trim();
+      const novaSenha = document.getElementById('perfilNovaSenha').value.trim();
+      const senhaFinal = novaSenha || sessao.senha;
+
+      if (sessao.perfil === 'master') {
+        MASTER_LOGIN.nome = novoNome;
+        MASTER_LOGIN.email = novoEmail;
+        MASTER_LOGIN.telefone = novoTelefone;
+        MASTER_LOGIN.foto_url = fotoTemporariaModal;
+        if (novaSenha) MASTER_LOGIN.senha = novaSenha;
+      } else if (sessao.perfil === 'admin') {
+        const { error } = await sb.from('administradores').update({
+          nome: novoNome, email: novoEmail, telefone: novoTelefone, foto_url: fotoTemporariaModal, senha: senhaFinal
+        }).eq('id', sessao.id);
+        if (error) return alert('Erro ao salvar perfil: ' + error.message);
+      } else if (sessao.perfil === 'empresa') {
+        const { error } = await sb.from('empresas').update({
+          nome: novoNome, email: novoEmail, telefone: novoTelefone, foto_url: fotoTemporariaModal, senha: senhaFinal
+        }).eq('id', sessao.empresaId);
+        if (error) return alert('Erro ao salvar perfil: ' + error.message);
+      } else if (sessao.perfil === 'colaborador') {
+        const { error } = await sb.from('funcionarios').update({
+          nome: novoNome, email: novoEmail, telefone: novoTelefone, foto_url: fotoTemporariaModal, senha: senhaFinal
+        }).eq('id', sessao.funcId);
+        if (error) return alert('Erro ao salvar perfil: ' + error.message);
+      }
+
+      sessao.nome = novoNome;
+      sessao.email = novoEmail;
+      sessao.telefone = novoTelefone;
+      sessao.foto_url = fotoTemporariaModal;
+      sessao.senha = senhaFinal;
+
+      atualizarHeaderSessao();
+      fecharModal('modalPerfil');
+      alert('Perfil atualizado com sucesso!');
+    });
   </script>
 </body>
 </html>
