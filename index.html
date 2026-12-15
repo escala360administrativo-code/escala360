@@ -180,7 +180,7 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 6px;
       background: var(--azul-claro);
       padding: 5px;
@@ -193,7 +193,7 @@
       background: transparent;
       padding: 9px 6px;
       border-radius: 8px;
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       font-weight: 700;
       color: var(--texto-suave);
       cursor: pointer;
@@ -231,11 +231,6 @@
       font-weight: 700;
       font-size: 0.9rem;
       cursor: pointer;
-    }
-
-    .btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
     }
 
     .btn-full {
@@ -364,13 +359,10 @@
         </p>
         <div class="perfis-info">
           <div class="perfil-item">
-            <strong>Desenvolvedor:</strong> cadastra e edita empresas e seus acessos.
+            <strong>Empresa:</strong> cadastra colaboradores, escolhe o tipo de escala e aprova trocas (e credenciais de desenvolvedor abrem o painel de gestão de empresas).
           </div>
           <div class="perfil-item">
-            <strong>Empresa:</strong> cadastra funcionários, escolhe o tipo de escala e aprova trocas.
-          </div>
-          <div class="perfil-item">
-            <strong>Funcionário:</strong> consulta seus dias de escala e pede alteração.
+            <strong>Colaborador:</strong> consulta seus dias de escala e pede alteração.
           </div>
         </div>
       </div>
@@ -380,9 +372,8 @@
         <p class="sub">Escolha o perfil e faça login.</p>
 
         <div class="tabs">
-          <button type="button" class="tab-btn ativo" data-perfil="dev">Desenvolvedor</button>
-          <button type="button" class="tab-btn" data-perfil="empresa">Empresa</button>
-          <button type="button" class="tab-btn" data-perfil="funcionario">Funcionário</button>
+          <button type="button" class="tab-btn ativo" data-perfil="empresa">Empresa</button>
+          <button type="button" class="tab-btn" data-perfil="colaborador">Colaborador</button>
         </div>
 
         <form id="formLogin">
@@ -454,20 +445,20 @@
     <section id="painelEmpresa" class="painel">
       <div class="card">
         <h2 id="nomeEmpresaTopo">Painel da Empresa</h2>
-        <p class="sub">Cadastre funcionários, defina o tipo de escala e gerencie pedidos de troca.</p>
+        <p class="sub">Cadastre colaboradores, defina o tipo de escala e gerencie pedidos de troca.</p>
       </div>
 
       <div class="grid-2">
         <div class="card">
-          <h3>Cadastrar funcionário</h3>
+          <h3>Cadastrar colaborador</h3>
           <form id="formFunc">
-            <label for="funcNome">Nome do funcionário</label>
+            <label for="funcNome">Nome do colaborador</label>
             <input id="funcNome" type="text" placeholder="Ex.: Ana Souza" required />
 
-            <label for="funcEmail">E-mail do funcionário</label>
+            <label for="funcEmail">E-mail do colaborador</label>
             <input id="funcEmail" type="email" placeholder="ana@empresa.com" required />
 
-            <label for="funcSenha">Senha do funcionário</label>
+            <label for="funcSenha">Senha do colaborador</label>
             <input id="funcSenha" type="text" placeholder="123456" required />
 
             <label for="funcTipo">Tipo de escala</label>
@@ -485,7 +476,7 @@
               <div class="dias-grid" id="chipsDias"></div>
             </div>
 
-            <button type="submit" class="btn btn-full">Adicionar funcionário</button>
+            <button type="submit" class="btn btn-full">Adicionar colaborador</button>
           </form>
         </div>
 
@@ -499,7 +490,7 @@
             <table>
               <thead>
                 <tr>
-                  <th>Funcionário</th>
+                  <th>Colaborador</th>
                   <th>Tipo</th>
                   <th>Dias escalados</th>
                   <th>Ação</th>
@@ -517,7 +508,7 @@
           <table>
             <thead>
               <tr>
-                <th>Funcionário</th>
+                <th>Colaborador</th>
                 <th>Dia solicitado</th>
                 <th>Motivo</th>
                 <th>Status</th>
@@ -530,10 +521,10 @@
       </div>
     </section>
 
-    <!-- PAINEL FUNCIONÁRIO -->
+    <!-- PAINEL COLABORADOR -->
     <section id="painelFunc" class="painel">
       <div class="card">
-        <h2 id="nomeFuncTopo">Painel do Funcionário</h2>
+        <h2 id="nomeFuncTopo">Painel do Colaborador</h2>
         <p class="sub">Veja seus dias escalados e solicite alterações quando precisar.</p>
         <div id="resumoEscalaFunc" style="margin-top:10px;"></div>
       </div>
@@ -579,7 +570,7 @@
     const DEV_LOGIN = { email: 'dev@escala360.com', senha: '123' };
     const DIAS_SEMANA = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 
-    let perfilAtivo = 'dev';
+    let perfilAtivo = 'empresa';
     let sessao = null;
     let empresasCache = [];
     let funcionariosCache = [];
@@ -602,25 +593,17 @@
 
     async function atualizarDicaLogin() {
       const dica = document.getElementById('dicaLogin');
-      if (perfilAtivo === 'dev') {
-        dica.innerHTML = `Teste Dev: <strong>${DEV_LOGIN.email}</strong> / senha <strong>${DEV_LOGIN.senha}</strong>`;
+      if (perfilAtivo === 'empresa') {
+        dica.innerHTML = `Acesso Dev: <strong>${DEV_LOGIN.email}</strong> / senha <strong>${DEV_LOGIN.senha}</strong> (abre o painel de empresas).`;
         return;
       }
 
       try {
-        if (perfilAtivo === 'empresa') {
-          const { data } = await sb.from('empresas').select('email, senha').limit(1);
-          const emp = data && data[0];
-          dica.innerHTML = emp
-            ? `Teste Empresa: <strong>${emp.email}</strong> / senha <strong>${emp.senha}</strong>`
-            : 'Cadastre uma empresa no perfil Desenvolvedor primeiro.';
-        } else {
-          const { data } = await sb.from('funcionarios').select('email, senha').limit(1);
-          const func = data && data[0];
-          dica.innerHTML = func
-            ? `Teste Funcionário: <strong>${func.email}</strong> / senha <strong>${func.senha}</strong>`
-            : 'Cadastre um funcionário no perfil Empresa primeiro.';
-        }
+        const { data } = await sb.from('funcionarios').select('email, senha').limit(1);
+        const colab = data && data[0];
+        dica.innerHTML = colab
+          ? `Teste Colaborador: <strong>${colab.email}</strong> / senha <strong>${colab.senha}</strong>`
+          : 'Cadastre um colaborador no painel da Empresa primeiro.';
       } catch (_) {
         dica.textContent = 'Configure SUPABASE_URL e SUPABASE_KEY para conectar à nuvem.';
       }
@@ -645,18 +628,14 @@
       const email = document.getElementById('loginEmail').value.trim().toLowerCase();
       const senha = document.getElementById('loginSenha').value.trim();
 
-      if (perfilAtivo === 'dev') {
+      if (perfilAtivo === 'empresa') {
         if (email === DEV_LOGIN.email && senha === DEV_LOGIN.senha) {
           sessao = { perfil: 'dev', nome: 'Desenvolvedor' };
           abrirPainel('painelDev');
           await carregarEmpresas();
-        } else {
-          alert('Credenciais de Desenvolvedor inválidas.');
+          return;
         }
-        return;
-      }
 
-      if (perfilAtivo === 'empresa') {
         const { data, error } = await sb
           .from('empresas')
           .select('*')
@@ -680,9 +659,9 @@
         .eq('senha', senha)
         .maybeSingle();
 
-      if (error || !data) return alert('Funcionário não encontrado ou senha incorreta.');
+      if (error || !data) return alert('Colaborador não encontrado ou senha incorreta.');
 
-      sessao = { perfil: 'funcionario', funcId: data.id, empresaId: data.empresa_id, nome: data.nome };
+      sessao = { perfil: 'colaborador', funcId: data.id, empresaId: data.empresa_id, nome: data.nome };
       abrirPainel('painelFunc');
       await carregarDadosFunc();
     });
@@ -723,7 +702,6 @@
 
       limparFormEmpresa();
       await carregarEmpresas();
-      await atualizarDicaLogin();
     });
 
     function editarEmpresa(id) {
@@ -801,7 +779,7 @@
         escala_atual
       });
 
-      if (error) return alert('Erro ao cadastrar funcionário: ' + error.message);
+      if (error) return alert('Erro ao cadastrar colaborador: ' + error.message);
 
       document.getElementById('formFunc').reset();
       alternarPreferencias();
@@ -853,7 +831,7 @@
           <td>${(f.escala_atual || []).join(', ') || '—'}</td>
           <td><button class="btn btn-sec btn-sm" onclick="regenerarUmFunc('${f.id}')">Recalcular</button></td>
         </tr>
-      `).join('') || '<tr><td colspan="4">Nenhum funcionário cadastrado nesta empresa.</td></tr>';
+      `).join('') || '<tr><td colspan="4">Nenhum colaborador cadastrado nesta empresa.</td></tr>';
 
       const tbodySol = document.getElementById('listaSolicitacoesEmpresa');
       tbodySol.innerHTML = solicitacoesCache.map(s => {
@@ -873,7 +851,7 @@
       }).join('') || '<tr><td colspan="5">Nenhuma solicitação no momento.</td></tr>';
     }
 
-    // --- FUNCIONÁRIO ---
+    // --- COLABORADOR ---
     document.getElementById('formSolicitacao').addEventListener('submit', async (e) => {
       e.preventDefault();
       const pedido = document.getElementById('solDia').value.trim();
