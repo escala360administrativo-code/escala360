@@ -187,7 +187,7 @@
     }
 
     .container {
-      max-width: 1260px;
+      max-width: 1280px;
       width: 100%;
       margin: 26px auto;
       padding: 0 20px;
@@ -344,10 +344,9 @@
       display: none;
     }
 
-    /* Layout com menu lateral esquerdo */
     .shell-lateral {
       display: grid;
-      grid-template-columns: 250px 1fr;
+      grid-template-columns: 255px 1fr;
       gap: 22px;
       align-items: start;
     }
@@ -497,6 +496,54 @@
       gap: 20px;
     }
 
+    .filtros-barra {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      align-items: end;
+      background: var(--dica-bg);
+      border: 1px solid var(--borda);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .filtros-barra label {
+      font-size: 0.78rem;
+      margin-bottom: 4px;
+    }
+
+    .filtros-barra input,
+    .filtros-barra select {
+      margin-bottom: 0;
+    }
+
+    .contador-filtro {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--azul-claro);
+      border: 1px solid var(--borda);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--texto);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .status-clicavel {
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+    }
+
+    .status-clicavel:hover {
+      filter: brightness(0.95);
+      transform: translateY(-1px);
+    }
+
     .sub-abas-folga {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -541,6 +588,25 @@
       font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
+    }
+
+    .demanda-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .demanda-corpo {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--borda);
+    }
+
+    .demanda-corpo.aberta {
+      display: block;
     }
 
     .demanda-dia-box {
@@ -593,7 +659,6 @@
     .b-warn { background: var(--warn-bg); color: var(--warn-txt); }
     .b-err { background: var(--err-bg); color: var(--err-txt); }
 
-    /* Modais */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -611,7 +676,7 @@
 
     .modal-box {
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
       background: var(--branco);
       border: 1px solid var(--borda);
       border-top: 4px solid var(--azul-vibrante);
@@ -643,6 +708,14 @@
       font-size: 1.2rem;
       color: var(--texto);
       overflow: hidden;
+    }
+
+    .bloco-senha-confirmacao {
+      border: 1px solid var(--borda);
+      background: var(--dica-bg);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
     }
 
     @media print {
@@ -720,14 +793,14 @@
         <h1>Escalas organizadas, sem dor de cabeça.</h1>
         <p>
           Gere escalas respeitando folgas fixas, preferenciais e demanda por função,
-          e gerencie solicitações de mudança em um só sistema conectado à nuvem.
+          e gerencie solicitações de mudança e troca de folga em um só sistema conectado à nuvem.
         </p>
         <div class="perfis-info">
           <div class="perfil-item">
-            <strong>Empresa:</strong> cadastra colaboradores, configura folgas fixas e preferenciais, calcula escalas por função e aprova trocas.
+            <strong>Empresa:</strong> cadastra colaboradores, configura folgas fixas e preferenciais, calcula escalas por período e aprova mudanças e trocas.
           </div>
           <div class="perfil-item">
-            <strong>Colaborador:</strong> consulta seus dias de escala e solicita alterações.
+            <strong>Colaborador:</strong> consulta seus dias de escala, solicita mudança e combina trocas de folga com colegas.
           </div>
         </div>
       </div>
@@ -764,30 +837,35 @@
           <button type="button" class="menu-nav-btn" data-secao="secEmpresas" onclick="trocarSecaoAdmin('secEmpresas')">
             <span>Cadastrar empresa</span>
           </button>
+          <button type="button" class="menu-nav-btn" data-secao="secLixeiraEmpresas" onclick="trocarSecaoAdmin('secLixeiraEmpresas')">
+            <span>Lixeira de empresas</span>
+            <span id="badgeLixeiraCount" class="badge b-warn">0</span>
+          </button>
           <button type="button" id="btnNavAdmins" class="menu-nav-btn" data-secao="secAdmins" onclick="trocarSecaoAdmin('secAdmins')">
             <span>Cadastrar administradores</span>
           </button>
         </aside>
 
         <div>
+          <!-- DASHBOARD ADMIN -->
           <div id="secAdminDashboard" class="secao-painel ativa">
             <div class="card">
               <h2 id="tituloBoasVindasAdmin">Dashboard do Desenvolvedor</h2>
-              <p class="sub">Visão em tempo real das empresas cadastradas, regimes tributários e status de acesso.</p>
+              <p class="sub">Visão em tempo real das empresas ativas, lixeira, regimes tributários e administradores.</p>
             </div>
 
             <div class="kpis-grid">
               <div class="kpi-card">
-                <div class="kpi-label">Total de empresas</div>
+                <div class="kpi-label">Empresas ativas no sistema</div>
                 <div class="kpi-valor" id="kpiTotalEmpresas">0</div>
               </div>
               <div class="kpi-card">
-                <div class="kpi-label">Empresas ativas</div>
+                <div class="kpi-label">Contas ativas</div>
                 <div class="kpi-valor" id="kpiEmpresasAtivas">0</div>
               </div>
               <div class="kpi-card">
-                <div class="kpi-label">Empresas bloqueadas</div>
-                <div class="kpi-valor" id="kpiEmpresasBloqueadas">0</div>
+                <div class="kpi-label">Na lixeira</div>
+                <div class="kpi-valor" id="kpiEmpresasLixeira">0</div>
               </div>
               <div class="kpi-card">
                 <div class="kpi-label">Administradores</div>
@@ -810,6 +888,7 @@
             </div>
           </div>
 
+          <!-- EMPRESAS -->
           <div id="secEmpresas" class="secao-painel">
             <div class="grid-2">
               <div class="card">
@@ -853,7 +932,7 @@
                         <th>Empresa</th>
                         <th>Regime</th>
                         <th>Status</th>
-                        <th>Ação</th>
+                        <th>Ações</th>
                       </tr>
                     </thead>
                     <tbody id="listaEmpresas"></tbody>
@@ -863,6 +942,28 @@
             </div>
           </div>
 
+          <!-- LIXEIRA DE EMPRESAS -->
+          <div id="secLixeiraEmpresas" class="secao-painel">
+            <div class="card">
+              <h3>Lixeira de empresas</h3>
+              <p class="sub">Empresas excluídas ficam aqui. Você pode restaurar a empresa ou excluir permanentemente.</p>
+              <div style="overflow-x:auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Empresa</th>
+                      <th>Regime</th>
+                      <th>E-mail</th>
+                      <th>Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody id="listaLixeiraEmpresas"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ADMINISTRADORES -->
           <div id="secAdmins" class="secao-painel">
             <div class="grid-2">
               <div class="card">
@@ -883,13 +984,14 @@
               </div>
 
               <div class="card">
-                <h3>Administradores cadastrados</h3>
+                <h3>Administradores cadastrados (acesso completo do Desenvolvedor)</h3>
                 <div style="overflow-x:auto;">
                   <table>
                     <thead>
                       <tr>
                         <th>Administrador</th>
-                        <th>E-mail</th>
+                        <th>E-mail / Telefone</th>
+                        <th>Senha</th>
                         <th>Ação</th>
                       </tr>
                     </thead>
@@ -967,13 +1069,14 @@
             </div>
 
             <div class="card">
-              <h3>Solicitações de mudança de escala</h3>
+              <h3>Solicitações de mudança de escala e troca de folga</h3>
+              <p class="sub">Trocas de folga aceitas pelo colega aparecem aqui para aprovação final da empresa.</p>
               <div style="overflow-x:auto;">
                 <table>
                   <thead>
                     <tr>
-                      <th>Colaborador</th>
-                      <th>Dia solicitado</th>
+                      <th>Tipo / Colaborador</th>
+                      <th>Detalhes</th>
                       <th>Motivo</th>
                       <th>Status</th>
                       <th>Ações</th>
@@ -1002,10 +1105,11 @@
                   </div>
                   <div>
                     <label for="funcFuncao">Função / Cargo</label>
-                    <input id="funcFuncao" type="text" list="sugestoesFuncoes" placeholder="Ex.: Caixa, Repositor, Atendimento..." required />
+                    <input id="funcFuncao" type="text" list="sugestoesFuncoes" placeholder="Ex.: Caixa, Entregador, Repositor..." required />
                     <datalist id="sugestoesFuncoes">
                       <option value="Atendimento"></option>
                       <option value="Caixa"></option>
+                      <option value="Entregador"></option>
                       <option value="Operacional"></option>
                       <option value="Repositor"></option>
                       <option value="Supervisor"></option>
@@ -1031,7 +1135,7 @@
                 <div class="card" style="padding:16px; margin-top:4px; margin-bottom:14px;">
                   <h4>Configuração das 2 folgas semanais</h4>
                   <p class="sub" style="margin-bottom:10px;">
-                    Marque até 2 dias de folga fixa (se marcar apenas 1, a 2ª folga será sorteada/completada na semana; se não marcar nenhuma, as 2 serão aleatórias/preferenciais).
+                    Marque até 2 dias de folga fixa (se marcar 1, a 2ª folga será sorteada/completada na semana; se não marcar nenhuma, as 2 serão aleatórias/preferenciais).
                   </p>
 
                   <div class="sub-abas-folga">
@@ -1061,34 +1165,99 @@
 
           <!-- CALCULAR ESCALA -->
           <div id="secCalcularEscala" class="secao-painel">
+            <!-- Pré-informação em modo descanso por padrão -->
             <div class="card">
-              <h3>Pré-informação de necessidade por dia e por função</h3>
-              <p class="sub">
-                Defina quantos colaboradores de cada função você quer em cada dia da semana.
-                O sistema respeita as <strong>folgas fixas</strong> (2 folgas semanais), considera as <strong>folgas preferenciais</strong> e,
-                se não houver cobertura suficiente no dia, <strong>convoca</strong> quem marcou preferência naquele dia.
-              </p>
-
-              <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;" class="no-print">
-                <button type="button" class="btn btn-sec btn-sm" onclick="salvarPreInformacaoDemanda()">Salvar pré-informação</button>
-                <button type="button" class="btn btn-sm" onclick="executarCalculoEscalaCompleta()">Calcular escala da semana</button>
+              <div class="demanda-header-bar">
+                <div>
+                  <h3 style="margin-bottom:4px;">Pré-informação de necessidade por dia e por função</h3>
+                  <p class="sub" style="margin-bottom:0;">Modo descanso ativo — expanda para ajustar quantos colaboradores de cada função você quer por dia.</p>
+                </div>
+                <button type="button" id="btnToggleDemanda" class="btn btn-sec btn-sm no-print" onclick="alternarBlocoDemanda()">
+                  Expandir para editar
+                </button>
               </div>
 
-              <div id="gradeDemandaDias"></div>
+              <div id="corpoDemanda" class="demanda-corpo">
+                <p class="sub">
+                  Defina quantos colaboradores de cada função você quer por dia. O sistema respeita folgas fixas (2 folgas/semana), considera folgas preferenciais e convoca quem marcou preferência caso falte equipe no dia.
+                </p>
+                <div style="margin-bottom:12px;">
+                  <button type="button" class="btn btn-sm" onclick="salvarPreInformacaoDemanda()">Salvar pré-informação</button>
+                </div>
+                <div id="gradeDemandaDias"></div>
+              </div>
             </div>
 
+            <!-- Período / Calendário e Cálculo -->
             <div class="card">
-              <h3>Escala calculada da semana</h3>
-              <p class="sub">Mostra os dias escalados, as 2 folgas semanais e eventuais convocações de dias preferenciais.</p>
+              <h3>Período e cálculo da escala</h3>
+              <p class="sub">
+                Escolha o intervalo no calendário (ou quantidade de dias) para calcular a escala respeitando obrigatoriamente <strong>2 folgas por semana</strong>.
+              </p>
+
+              <div class="filtros-barra no-print">
+                <div>
+                  <label for="calcDataInicio">Data inicial (calendário)</label>
+                  <input id="calcDataInicio" type="date" onchange="sincronizarDiasPeloCalendario()" />
+                </div>
+                <div>
+                  <label for="calcDataFim">Data final (calendário)</label>
+                  <input id="calcDataFim" type="date" onchange="sincronizarDiasPeloCalendario()" />
+                </div>
+                <div>
+                  <label for="calcQtdDias">Quantidade de dias a calcular</label>
+                  <input id="calcQtdDias" type="number" min="1" max="62" value="7" />
+                </div>
+                <div>
+                  <button type="button" class="btn btn-full" onclick="executarCalculoEscalaCompleta()">Calcular escala</button>
+                </div>
+              </div>
+
+              <div id="resumoPeriodoCalculado" class="sub" style="margin-bottom:6px;"></div>
+            </div>
+
+            <!-- Escala calculada com filtros e edição direta da escala -->
+            <div class="card">
+              <h3>Escala calculada</h3>
+              <p class="sub">
+                Filtre por semana/período, dia da semana ou colaborador/função. O botão <strong>Editar</strong> altera apenas a escala desta geração (não altera os dias fixos/preferenciais do cadastro).
+              </p>
+
+              <div class="filtros-barra no-print">
+                <div>
+                  <label for="filtroEscalaPeriodo">Filtrar por período / semana</label>
+                  <select id="filtroEscalaPeriodo" onchange="renderEscalasCalculadas()">
+                    <option value="todos">Todos os períodos salvos</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="filtroEscalaDia">Filtrar por dia da semana</label>
+                  <select id="filtroEscalaDia" onchange="renderEscalasCalculadas()">
+                    <option value="todos">Todos os dias</option>
+                    <option value="Seg">Seg</option>
+                    <option value="Ter">Ter</option>
+                    <option value="Qua">Qua</option>
+                    <option value="Qui">Qui</option>
+                    <option value="Sex">Sex</option>
+                    <option value="Sáb">Sáb</option>
+                    <option value="Dom">Dom</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="filtroEscalaBusca">Buscar colaborador ou função</label>
+                  <input id="filtroEscalaBusca" type="text" placeholder="Ex.: Joana ou Caixa" oninput="renderEscalasCalculadas()" />
+                </div>
+              </div>
+
               <div style="overflow-x:auto;">
                 <table>
                   <thead>
                     <tr>
                       <th>Colaborador</th>
                       <th>Função</th>
-                      <th>Folgas fixas / pref.</th>
-                      <th>Escala (5 dias)</th>
-                      <th>Folgas (2 dias)</th>
+                      <th>Período</th>
+                      <th>Dias escalados</th>
+                      <th>Folgas (2/sem.)</th>
                       <th>Ação</th>
                     </tr>
                   </thead>
@@ -1103,8 +1272,32 @@
             <div class="card">
               <h3>Colaboradores cadastrados</h3>
               <p class="sub">
-                Visualize todas as informações, edite cadastro ou senha, e altere entre Ativo e Inativo informando o motivo (atestado, férias, licença etc.).
+                Filtre por função ou status, veja o total atualizado em tempo real, clique no status para alterar Ativo/Inativo com motivo ou edite os dados.
               </p>
+
+              <div class="filtros-barra no-print">
+                <div>
+                  <label for="filtroColabBusca">Buscar por nome ou e-mail</label>
+                  <input id="filtroColabBusca" type="text" placeholder="Digite um nome..." oninput="renderColaboradoresCompletos()" />
+                </div>
+                <div>
+                  <label for="filtroColabFuncao">Filtrar por função</label>
+                  <select id="filtroColabFuncao" onchange="renderColaboradoresCompletos()">
+                    <option value="todas">Todas as funções</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="filtroColabStatus">Filtrar por status</label>
+                  <select id="filtroColabStatus" onchange="renderColaboradoresCompletos()">
+                    <option value="todos">Todos (Ativos e Inativos)</option>
+                    <option value="ativo">Apenas Ativos</option>
+                    <option value="inativo">Apenas Inativos</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="contadorColaboradoresFiltro" class="contador-filtro"></div>
+
               <div style="overflow-x:auto;">
                 <table>
                   <thead>
@@ -1113,7 +1306,7 @@
                       <th>Função</th>
                       <th>Contato</th>
                       <th>Folgas (Fixas / Pref.)</th>
-                      <th>Status / Motivo</th>
+                      <th>Status / Motivo (clique p/ alterar)</th>
                       <th>Ações</th>
                     </tr>
                   </thead>
@@ -1174,50 +1367,159 @@
 
     <!-- PAINEL COLABORADOR -->
     <section id="painelFunc" class="painel">
-      <div class="card">
-        <h2 id="nomeFuncTopo">Painel do Colaborador</h2>
-        <p class="sub">Veja seus dias escalados e solicite alterações quando precisar.</p>
-        <div id="resumoEscalaFunc" style="margin-top:10px;"></div>
-      </div>
+      <div class="shell-lateral">
+        <aside class="sidebar-menu">
+          <div class="sidebar-titulo">Portal do Colaborador</div>
+          <button type="button" class="menu-nav-btn ativo" data-secao-colab="secColabEscala" onclick="trocarSecaoColaborador('secColabEscala')">
+            <span>Minha escala</span>
+          </button>
+          <button type="button" class="menu-nav-btn" data-secao-colab="secColabMudanca" onclick="trocarSecaoColaborador('secColabMudanca')">
+            <span>Solicitar mudança</span>
+          </button>
+          <button type="button" class="menu-nav-btn" data-secao-colab="secColabTroca" onclick="trocarSecaoColaborador('secColabTroca')">
+            <span>Troca de folga</span>
+          </button>
+        </aside>
 
-      <div class="grid-2">
-        <div class="card">
-          <h3>Solicitar mudança de escala</h3>
-          <form id="formSolicitacao">
-            <label for="solDia">Dia ou troca desejada</label>
-            <input id="solDia" type="text" placeholder="Ex.: Trocar quarta por sexta" required />
+        <div>
+          <!-- MINHA ESCALA -->
+          <div id="secColabEscala" class="secao-painel ativa">
+            <div class="card">
+              <h2 id="nomeFuncTopo">Painel do Colaborador</h2>
+              <p class="sub">Veja seus dias escalados, suas folgas e acompanhe suas solicitações.</p>
+              <div id="resumoEscalaFunc" style="margin-top:10px;"></div>
+            </div>
 
-            <label for="solMotivo">Motivo</label>
-            <input id="solMotivo" type="text" placeholder="Ex.: Consulta médica" required />
+            <div class="card">
+              <h3>Solicitações de colegas para troca de folga comigo</h3>
+              <p class="sub">Se você aceitar, a solicitação segue para a aprovação da empresa.</p>
+              <div style="overflow-x:auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Colega</th>
+                      <th>Dia dele(a)</th>
+                      <th>Sua folga no dia</th>
+                      <th>Motivo</th>
+                      <th>Ação</th>
+                    </tr>
+                  </thead>
+                  <tbody id="listaConvitesTrocaRecebidos"></tbody>
+                </table>
+              </div>
+            </div>
 
-            <button type="submit" class="btn btn-full">Enviar solicitação</button>
-          </form>
-        </div>
+            <div class="card">
+              <h3>Minhas solicitações enviadas</h3>
+              <div style="overflow-x:auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Tipo</th>
+                      <th>Detalhes</th>
+                      <th>Motivo</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="listaSolicitacoesFunc"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
 
-        <div class="card">
-          <h3>Minhas solicitações</h3>
-          <div style="overflow-x:auto;">
-            <table>
-              <thead>
-                <tr>
-                  <th>Pedido</th>
-                  <th>Motivo</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody id="listaSolicitacoesFunc"></tbody>
-            </table>
+          <!-- SOLICITAR MUDANÇA DE ESCALA -->
+          <div id="secColabMudanca" class="secao-painel">
+            <div class="card">
+              <h3>Solicitar mudança de escala à empresa</h3>
+              <p class="sub">
+                Você pode informar um dia específico ou deixar o dia em aberto, explicando o motivo da solicitação.
+              </p>
+              <form id="formSolicitacaoMudanca">
+                <label for="mudancaDataDia">Dia desejado ou data (opcional — pode deixar em aberto)</label>
+                <input id="mudancaDataDia" type="text" placeholder="Ex.: 18/12 ou Quarta-feira (ou deixe em branco)" />
+
+                <label for="mudancaMotivo">Motivo / Comentário do porquê precisa mudar</label>
+                <textarea id="mudancaMotivo" rows="3" placeholder="Ex.: Preciso resolver uma questão pessoal / consulta médica..." required></textarea>
+
+                <button type="submit" class="btn btn-full">Enviar solicitação para a empresa</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- TROCA DE FOLGA COM OUTRO COLABORADOR -->
+          <div id="secColabTroca" class="secao-painel">
+            <div class="card">
+              <h3>Solicitar troca de folga com outro colaborador</h3>
+              <p class="sub">
+                Selecione o colaborador, escolha o dia no calendário para ver o dia de folga dele(a) e envie a solicitação. Após o aceite do colega, a empresa valida a troca.
+              </p>
+
+              <form id="formTrocaFolga">
+                <label for="trocaColegaSelect">Selecione o colaborador</label>
+                <select id="trocaColegaSelect" onchange="atualizarInfoFolgaColega()" required>
+                  <option value="">Escolha um colaborador...</option>
+                </select>
+
+                <label for="trocaDataCalendario">Selecione o dia no calendário</label>
+                <input id="trocaDataCalendario" type="date" onchange="atualizarInfoFolgaColega()" required />
+
+                <div id="boxInfoFolgaColega" class="contador-filtro" style="display:none;"></div>
+
+                <label for="trocaMotivo">Motivo da troca</label>
+                <input id="trocaMotivo" type="text" placeholder="Ex.: Compromisso familiar" required />
+
+                <button type="submit" class="btn btn-full">Enviar proposta de troca ao colaborador</button>
+              </form>
+            </div>
           </div>
         </div>
       </div>
     </section>
   </div>
 
-  <!-- MODAL EDITAR COLABORADOR / INATIVAR -->
+  <!-- MODAL STATUS RÁPIDO (ATIVO / INATIVO + MOTIVO) -->
+  <div id="modalStatusRapido" class="modal-backdrop" onclick="fecharModalBackdrop(event, 'modalStatusRapido')">
+    <div class="modal-box">
+      <h3 id="tituloModalStatus">Alterar situação do colaborador</h3>
+      <p class="sub" id="subModalStatus"></p>
+
+      <form id="formStatusRapido">
+        <input type="hidden" id="statusRapidoFuncId" />
+
+        <label for="selectStatusRapido">Situação</label>
+        <select id="selectStatusRapido" onchange="alternarCamposMotivoRapido()">
+          <option value="ativo">Ativo (participa do cálculo de escala)</option>
+          <option value="inativo">Inativo (não entra na escala)</option>
+        </select>
+
+        <div id="boxMotivoRapido" style="display:none;">
+          <label for="selectMotivoRapido">Motivo</label>
+          <select id="selectMotivoRapido" onchange="alternarOutroMotivoRapido()">
+            <option value="Férias">Férias</option>
+            <option value="Licença Maternidade">Licença Maternidade</option>
+            <option value="Atestado">Atestado</option>
+            <option value="Outros">Outros</option>
+          </select>
+
+          <div id="boxOutroMotivoRapido" style="display:none;">
+            <label for="inputOutroMotivoRapido">Escreva qual é o motivo</label>
+            <input id="inputOutroMotivoRapido" type="text" placeholder="Digite o motivo..." />
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:8px;">
+          <button type="submit" class="btn btn-full">Confirmar situação</button>
+          <button type="button" class="btn btn-sec" onclick="fecharModal('modalStatusRapido')">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR COLABORADOR (CADASTRO) -->
   <div id="modalColaborador" class="modal-backdrop" onclick="fecharModalBackdrop(event, 'modalColaborador')">
     <div class="modal-box">
-      <h3>Editar colaborador</h3>
-      <p class="sub">Atualize dados, senha, folgas ou coloque o colaborador como inativo com motivo.</p>
+      <h3>Editar cadastro do colaborador</h3>
+      <p class="sub">Altere dados cadastrais, folgas fixas/preferenciais ou defina uma nova senha (com confirmação).</p>
 
       <form id="formEditarColaborador">
         <input type="hidden" id="editColabId" />
@@ -1239,49 +1541,55 @@
           </div>
         </div>
 
-        <label for="editColabSenha">Senha</label>
-        <input id="editColabSenha" type="text" required />
-
         <label>Folgas fixas (máx. 2)</label>
         <div class="dias-grid" id="editChipsFixas"></div>
 
         <label>Folgas preferenciais</label>
         <div class="dias-grid" id="editChipsPref"></div>
 
-        <label for="editColabStatus">Situação do colaborador</label>
-        <select id="editColabStatus" onchange="alternarCampoMotivo()">
-          <option value="ativo">Ativo</option>
-          <option value="inativo">Inativo</option>
-        </select>
+        <div class="bloco-senha-confirmacao">
+          <strong style="display:block;margin-bottom:8px;font-size:0.84rem;">Redefinir senha do colaborador (opcional)</strong>
+          <label for="editColabNovaSenha">Nova senha</label>
+          <input id="editColabNovaSenha" type="password" placeholder="Deixe em branco para manter a senha atual" />
 
-        <div id="boxMotivoInativo" style="display:none;">
-          <label for="editColabMotivoTipo">Motivo da inativação</label>
-          <select id="editColabMotivoTipo" onchange="alternarMotivoPersonalizado()">
-            <option value="Férias">Férias</option>
-            <option value="Atestado médico">Atestado médico</option>
-            <option value="Licença">Licença</option>
-            <option value="Outro">Outro motivo</option>
-          </select>
-
-          <div id="boxMotivoOutro" style="display:none;">
-            <label for="editColabMotivoTexto">Descreva o motivo</label>
-            <input id="editColabMotivoTexto" type="text" placeholder="Ex.: Licença maternidade, afastamento..." />
-          </div>
+          <label for="editColabConfSenha">Confirmar nova senha</label>
+          <input id="editColabConfSenha" type="password" placeholder="Repita a nova senha" />
         </div>
 
         <div style="display:flex; gap:10px; margin-top:8px;">
-          <button type="submit" class="btn btn-full">Salvar alterações</button>
+          <button type="submit" class="btn btn-full">Salvar cadastro</button>
           <button type="button" class="btn btn-sec" onclick="fecharModal('modalColaborador')">Cancelar</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL MEU PERFIL -->
+  <!-- MODAL EDITAR ESCALA CALCULADA DO COLABORADOR -->
+  <div id="modalEditarEscala" class="modal-backdrop" onclick="fecharModalBackdrop(event, 'modalEditarEscala')">
+    <div class="modal-box">
+      <h3 id="tituloModalEscala">Editar escala calculada</h3>
+      <p class="sub">
+        Ajuste os dias escalados deste cálculo (mantendo a regra de 2 folgas na semana). Isso não altera as folgas fixas ou preferenciais do cadastro.
+      </p>
+
+      <form id="formEditarEscala">
+        <input type="hidden" id="editEscalaFuncId" />
+        <label>Selecione os dias escalados (5 dias de escala / 2 folgas)</label>
+        <div class="dias-grid" id="chipsEscalaCalculada"></div>
+
+        <div style="display:flex; gap:10px; margin-top:8px;">
+          <button type="submit" class="btn btn-full">Salvar escala ajustada</button>
+          <button type="button" class="btn btn-sec" onclick="fecharModal('modalEditarEscala')">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL MEU PERFIL (COM REGRA: ATUAL + NOVA SENHA 2X) -->
   <div id="modalPerfil" class="modal-backdrop" onclick="fecharModalBackdrop(event, 'modalPerfil')">
     <div class="modal-box">
       <h3>Meu perfil</h3>
-      <p class="sub">Atualize sua foto, telefone, e-mail e senha de acesso.</p>
+      <p class="sub">Atualize foto, contato e senha. Para alterar a senha, informe a senha atual e confirme a nova senha duas vezes.</p>
 
       <form id="formPerfil">
         <div class="foto-preview-row">
@@ -1301,8 +1609,17 @@
         <label for="perfilTelefone">Número de telefone</label>
         <input id="perfilTelefone" type="tel" placeholder="(00) 00000-0000" />
 
-        <label for="perfilNovaSenha">Nova senha (deixe em branco para manter a atual)</label>
-        <input id="perfilNovaSenha" type="password" placeholder="Digite uma nova senha se quiser alterar" />
+        <div class="bloco-senha-confirmacao">
+          <strong style="display:block;margin-bottom:8px;font-size:0.84rem;">Alterar senha</strong>
+          <label for="perfilSenhaAtual">Senha atual</label>
+          <input id="perfilSenhaAtual" type="password" placeholder="Obrigatória se for alterar a senha" />
+
+          <label for="perfilNovaSenha">Nova senha</label>
+          <input id="perfilNovaSenha" type="password" placeholder="Digite a nova senha" />
+
+          <label for="perfilConfirmarSenha">Confirmar nova senha</label>
+          <input id="perfilConfirmarSenha" type="password" placeholder="Digite a nova senha novamente" />
+        </div>
 
         <div style="display:flex; gap:10px; margin-top:6px;">
           <button type="submit" class="btn btn-full">Salvar alterações</button>
@@ -1353,11 +1670,15 @@
 
     let perfilAtivo = 'empresa';
     let sessao = null;
-    let empresasCache = [];
+    let empresasAtivasCache = [];
+    let empresasLixeiraCache = [];
     let adminsCache = [];
+    let senhasVisiveisAdmins = {};
     let funcionariosCache = [];
+    let colegasEmpresaCache = [];
     let solicitacoesCache = [];
     let configDemandaCache = {};
+    let escalasHistoricoCache = [];
     let fotoTemporariaModal = '';
 
     function renderChipsFolga(containerId, inputName, selecionados = []) {
@@ -1375,7 +1696,6 @@
     renderChipsFolga('chipsFolgaFixa', 'cadFolgaFixa');
     renderChipsFolga('chipsFolgaPref', 'cadFolgaPref');
 
-    // Limita folgas fixas a no máximo 2 dias no cadastro
     document.getElementById('chipsFolgaFixa').addEventListener('change', (e) => {
       if (e.target.name === 'cadFolgaFixa') {
         const marcados = [...document.querySelectorAll('input[name="cadFolgaFixa"]:checked')];
@@ -1486,6 +1806,7 @@
           .maybeSingle();
 
         if (empErr || !empData) return alert('Conta não encontrada ou senha incorreta.');
+        if (empData.excluida_em) return alert('Esta conta foi movida para a lixeira.');
         if (empData.status !== 'Ativa') return alert('Esta empresa está bloqueada.');
 
         sessao = {
@@ -1529,6 +1850,7 @@
         foto_url: funcData.foto_url || ''
       };
       abrirPainel('painelFunc');
+      trocarSecaoColaborador('secColabEscala');
       await carregarDadosFunc();
     });
 
@@ -1558,11 +1880,23 @@
         b.classList.toggle('ativo', b.dataset.secaoEmp === idSecao);
       });
       if (idSecao === 'secCalcularEscala') {
+        inicializarDatasPadraoCalculo();
         renderGradeDemanda();
         renderEscalasCalculadas();
+      } else if (idSecao === 'secColaboradoresLista') {
+        atualizarFiltroFuncoesColab();
+        renderColaboradoresCompletos();
       } else if (idSecao === 'secRelatorios') {
         renderRelatoriosEmpresa();
       }
+    }
+
+    function trocarSecaoColaborador(idSecao) {
+      document.querySelectorAll('#painelFunc .secao-painel').forEach(s => s.classList.remove('ativa'));
+      document.getElementById(idSecao).classList.add('ativa');
+      document.querySelectorAll('#painelFunc .menu-nav-btn').forEach(b => {
+        b.classList.toggle('ativo', b.dataset.secaoColab === idSecao);
+      });
     }
 
     function abrirPainel(idPainel) {
@@ -1580,41 +1914,48 @@
       atualizarHeaderSessao();
     }
 
-    // --- ADMIN / MASTER ---
+    // --- ADMIN / MASTER / LIXEIRA ---
     async function carregarDadosAdmin() {
       const [{ data: emps, error: empErr }, { data: adms, error: admErr }] = await Promise.all([
         sb.from('empresas').select('*').order('criado_em', { ascending: false }),
         sb.from('administradores').select('*').order('criado_em', { ascending: false })
       ]);
 
-      if (!empErr) empresasCache = emps || [];
+      if (!empErr) {
+        const todas = emps || [];
+        empresasAtivasCache = todas.filter(e => !e.excluida_em);
+        empresasLixeiraCache = todas.filter(e => Boolean(e.excluida_em));
+      }
       if (!admErr) adminsCache = adms || [];
 
       renderDashboardAdmin();
       renderEmpresas();
+      renderLixeiraEmpresas();
       renderAdmins();
     }
 
     function renderDashboardAdmin() {
-      const total = empresasCache.length;
-      const ativas = empresasCache.filter(e => e.status === 'Ativa').length;
-      const bloqueadas = empresasCache.filter(e => e.status !== 'Ativa').length;
+      const total = empresasAtivasCache.length;
+      const ativas = empresasAtivasCache.filter(e => e.status === 'Ativa').length;
+      const bloqueadas = empresasAtivasCache.filter(e => e.status !== 'Ativa').length;
+      const lixeiraQtd = empresasLixeiraCache.length;
 
       document.getElementById('kpiTotalEmpresas').textContent = total;
       document.getElementById('kpiEmpresasAtivas').textContent = ativas;
-      document.getElementById('kpiEmpresasBloqueadas').textContent = bloqueadas;
+      document.getElementById('kpiEmpresasLixeira').textContent = lixeiraQtd;
       document.getElementById('kpiTotalAdmins').textContent = adminsCache.length;
+      document.getElementById('badgeLixeiraCount').textContent = lixeiraQtd;
 
       const contagemRegime = {};
       REGIMES_PADRAO.forEach(r => { contagemRegime[r] = 0; });
-      empresasCache.forEach(emp => {
+      empresasAtivasCache.forEach(emp => {
         const reg = emp.regime_tributario || 'Simples Nacional';
         contagemRegime[reg] = (contagemRegime[reg] || 0) + 1;
       });
 
       const graficoRegime = document.getElementById('graficoRegime');
       if (total === 0) {
-        graficoRegime.innerHTML = '<p class="sub">Nenhuma empresa cadastrada ainda.</p>';
+        graficoRegime.innerHTML = '<p class="sub">Nenhuma empresa ativa cadastrada ainda.</p>';
       } else {
         graficoRegime.innerHTML = Object.entries(contagemRegime).map(([regime, qtd]) => {
           const pct = Math.round((qtd / total) * 100);
@@ -1659,7 +2000,10 @@
       const status = document.getElementById('empStatus').value;
       const id = idInput || ('emp-' + Date.now());
 
-      const { error } = await sb.from('empresas').upsert({ id, nome, regime_tributario, email, senha, status }, { onConflict: 'id' });
+      const { error } = await sb.from('empresas').upsert({
+        id, nome, regime_tributario, email, senha, status, excluida_em: null
+      }, { onConflict: 'id' });
+
       if (error) return alert('Erro ao salvar empresa: ' + error.message);
 
       limparFormEmpresa();
@@ -1667,7 +2011,7 @@
     });
 
     function editarEmpresa(id) {
-      const emp = empresasCache.find(x => x.id === id);
+      const emp = empresasAtivasCache.find(x => x.id === id);
       if (!emp) return;
       document.getElementById('empId').value = emp.id;
       document.getElementById('empNome').value = emp.nome;
@@ -1684,16 +2028,54 @@
       document.getElementById('tituloFormEmpresa').textContent = 'Nova empresa';
     }
 
+    async function moverEmpresaLixeira(id) {
+      if (!confirm('Mover esta empresa para a lixeira? Você poderá restaurar depois.')) return;
+      const { error } = await sb.from('empresas').update({ excluida_em: new Date().toISOString() }).eq('id', id);
+      if (error) return alert('Erro ao enviar para lixeira: ' + error.message);
+      await carregarDadosAdmin();
+    }
+
+    async function restaurarEmpresaLixeira(id) {
+      const { error } = await sb.from('empresas').update({ excluida_em: null }).eq('id', id);
+      if (error) return alert('Erro ao restaurar empresa: ' + error.message);
+      await carregarDadosAdmin();
+    }
+
+    async function apagarEmpresaDefinitivo(id) {
+      if (!confirm('ATENÇÃO: Esta ação apagará a empresa e seus dados de forma definitiva. Deseja continuar?')) return;
+      const { error } = await sb.from('empresas').delete().eq('id', id);
+      if (error) return alert('Erro ao apagar definitivamente: ' + error.message);
+      await carregarDadosAdmin();
+    }
+
     function renderEmpresas() {
       const tbody = document.getElementById('listaEmpresas');
-      tbody.innerHTML = empresasCache.map(emp => `
+      tbody.innerHTML = empresasAtivasCache.map(emp => `
         <tr>
           <td><strong>${emp.nome}</strong><br><small style="color:var(--texto-suave)">${emp.email}</small></td>
           <td>${emp.regime_tributario || 'Simples Nacional'}</td>
           <td><span class="badge ${emp.status === 'Ativa' ? 'b-ok' : 'b-err'}">${emp.status}</span></td>
-          <td><button class="btn btn-sec btn-sm" onclick="editarEmpresa('${emp.id}')">Editar</button></td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-sec btn-sm" onclick="editarEmpresa('${emp.id}')">Editar</button>
+            <button class="btn btn-perigo btn-sm" onclick="moverEmpresaLixeira('${emp.id}')">Excluir</button>
+          </td>
         </tr>
       `).join('') || '<tr><td colspan="4">Nenhuma empresa cadastrada.</td></tr>';
+    }
+
+    function renderLixeiraEmpresas() {
+      const tbody = document.getElementById('listaLixeiraEmpresas');
+      tbody.innerHTML = empresasLixeiraCache.map(emp => `
+        <tr>
+          <td><strong>${emp.nome}</strong></td>
+          <td>${emp.regime_tributario || 'Simples Nacional'}</td>
+          <td>${emp.email}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-sm" onclick="restaurarEmpresaLixeira('${emp.id}')">Restaurar</button>
+            <button class="btn btn-perigo btn-sm" onclick="apagarEmpresaDefinitivo('${emp.id}')">Apagar definitivo</button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="4">A lixeira está vazia.</td></tr>';
     }
 
     document.getElementById('formAdmin').addEventListener('submit', async (e) => {
@@ -1716,6 +2098,11 @@
       await carregarDadosAdmin();
     });
 
+    function alternarVerSenhaAdmin(id) {
+      senhasVisiveisAdmins[id] = !senhasVisiveisAdmins[id];
+      renderAdmins();
+    }
+
     async function excluirAdmin(adminId) {
       if (!sessao || sessao.perfil !== 'master') return alert('Apenas a conta Master pode excluir administradores.');
       if (!confirm('Deseja realmente excluir este administrador?')) return;
@@ -1727,21 +2114,30 @@
     function renderAdmins() {
       const tbody = document.getElementById('listaAdmins');
       const isMaster = sessao && sessao.perfil === 'master';
-      tbody.innerHTML = adminsCache.map(adm => `
-        <tr>
-          <td><strong>${adm.nome}</strong></td>
-          <td>${adm.email}</td>
-          <td>
-            ${isMaster
-              ? `<button class="btn btn-perigo btn-sm" onclick="excluirAdmin('${adm.id}')">Excluir</button>`
-              : '<span style="color:var(--texto-suave);font-size:0.8rem;">Restrito ao Master</span>'
-            }
-          </td>
-        </tr>
-      `).join('') || '<tr><td colspan="3">Nenhum administrador cadastrado.</td></tr>';
+      tbody.innerHTML = adminsCache.map(adm => {
+        const visivel = Boolean(senhasVisiveisAdmins[adm.id]);
+        return `
+          <tr>
+            <td><strong>${adm.nome}</strong></td>
+            <td>${adm.email}<br><small style="color:var(--texto-suave)">${adm.telefone || 'Sem telefone'}</small></td>
+            <td>
+              <span style="font-family:monospace;">${visivel ? adm.senha : '••••••'}</span>
+              <button type="button" class="btn btn-sec btn-sm" style="margin-left:6px;" onclick="alternarVerSenhaAdmin('${adm.id}')">
+                ${visivel ? 'Ocultar' : 'Ver'}
+              </button>
+            </td>
+            <td>
+              ${isMaster
+                ? `<button class="btn btn-perigo btn-sm" onclick="excluirAdmin('${adm.id}')">Excluir</button>`
+                : '<span style="color:var(--texto-suave);font-size:0.8rem;">Restrito ao Master</span>'
+              }
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="4">Nenhum administrador cadastrado.</td></tr>';
     }
 
-    // --- EMPRESA: DADOS, DASHBOARD, CADASTRO, ESCALAS E RELATÓRIOS ---
+    // --- EMPRESA ---
     async function carregarDadosEmpresa() {
       document.getElementById('nomeEmpresaTopo').textContent = `Dashboard — ${sessao.nome}`;
       document.getElementById('menuEmpresaTitulo').textContent = sessao.nome;
@@ -1765,33 +2161,45 @@
       solicitacoesCache = sols || [];
       configDemandaCache = (empRow && empRow.config_demanda) || sessao.config_demanda || {};
 
+      if (escalasHistoricoCache.length === 0 && funcionariosCache.some(f => (f.escala_atual || []).length > 0)) {
+        escalasHistoricoCache = [{
+          id: 'semana-atual',
+          rotulo: 'Escala atual (Semana)',
+          dataInicio: '',
+          dataFim: '',
+          diasCalculados: 7,
+          itens: funcionariosCache.map(f => ({
+            funcId: f.id,
+            nome: f.nome,
+            funcao: f.funcao,
+            escala: [...(f.escala_atual || [])],
+            folgas: DIAS_SEMANA.filter(d => !(f.escala_atual || []).includes(d)).slice(0, 2)
+          }))
+        }];
+      }
+
       renderDashboardEmpresa();
+      atualizarFiltroFuncoesColab();
       renderColaboradoresCompletos();
+      inicializarDatasPadraoCalculo();
       renderGradeDemanda();
       renderEscalasCalculadas();
       renderRelatoriosEmpresa();
-    }
-
-    function obterFolgasDoColaborador(colab) {
-      const escala = Array.isArray(colab.escala_atual) ? colab.escala_atual : [];
-      if (escala.length === 5) {
-        return DIAS_SEMANA.filter(d => !escala.includes(d));
-      }
-      return colab.folgas_fixas || [];
     }
 
     function renderDashboardEmpresa() {
       const total = funcionariosCache.length;
       const ativos = funcionariosCache.filter(f => f.ativo);
       const inativos = funcionariosCache.filter(f => !f.ativo);
-      const pendentes = solicitacoesCache.filter(s => s.status === 'Pendente').length;
+      const pendentesEmpresa = solicitacoesCache.filter(s =>
+        s.status === 'Pendente' && (s.tipo_solicitacao !== 'troca_folga' || s.status_colega === 'Aceita_colega')
+      ).length;
 
       document.getElementById('kpiEmpTotalColab').textContent = total;
       document.getElementById('kpiEmpAtivos').textContent = ativos.length;
       document.getElementById('kpiEmpInativos').textContent = inativos.length;
-      document.getElementById('kpiEmpSolicPendentes').textContent = pendentes;
+      document.getElementById('kpiEmpSolicPendentes').textContent = pendentesEmpresa;
 
-      // Gráfico por função (ativos)
       const porFuncao = {};
       ativos.forEach(f => {
         const fn = f.funcao || 'Operacional';
@@ -1814,7 +2222,6 @@
         }).join('');
       }
 
-      // Gráfico diário: escala vs folga
       const elDias = document.getElementById('graficoEmpDias');
       if (ativos.length === 0) {
         elDias.innerHTML = '<p class="sub">Cadastre colaboradores ativos para ver a distribuição diária.</p>';
@@ -1835,25 +2242,85 @@
         }).join('');
       }
 
-      // Solicitações
+      // Solicitações visíveis para a empresa (mudanças diretas + trocas já aceitas pelo colega)
+      const visiveisEmpresa = solicitacoesCache.filter(s =>
+        s.tipo_solicitacao !== 'troca_folga' || s.status_colega === 'Aceita_colega' || s.status === 'Aprovada' || s.status === 'Recusada'
+      );
+
       const tbodySol = document.getElementById('listaSolicitacoesEmpresa');
-      tbodySol.innerHTML = solicitacoesCache.map(s => {
+      tbodySol.innerHTML = visiveisEmpresa.map(s => {
+        const isTroca = s.tipo_solicitacao === 'troca_folga';
         const badgeCls = s.status === 'Aprovada' ? 'b-ok' : s.status === 'Recusada' ? 'b-err' : 'b-warn';
+        const detalheTxt = isTroca
+          ? `Troca com <strong>${s.target_func_nome || 'Colega'}</strong> (${s.dia_alvo || s.pedido})`
+          : (s.pedido || 'Dia em aberto');
         return `
           <tr>
-            <td><strong>${s.func_nome}</strong></td>
-            <td>${s.pedido}</td>
+            <td>
+              <span class="badge ${isTroca ? 'b-warn' : 'b-ok'}">${isTroca ? 'Troca de folga' : 'Mudança'}</span><br>
+              <strong>${s.func_nome}</strong>
+            </td>
+            <td>${detalheTxt}</td>
             <td>${s.motivo}</td>
             <td><span class="badge ${badgeCls}">${s.status}</span></td>
-            <td>
-              <button class="btn btn-sm" onclick="responderSolicitacao('${s.id}', 'Aprovada')">Aprovar</button>
-              <button class="btn btn-sec btn-sm" onclick="responderSolicitacao('${s.id}', 'Recusada')">Recusar</button>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-sm" onclick="responderSolicitacaoEmpresa('${s.id}', 'Aprovada')">Aceitar</button>
+              <button class="btn btn-sec btn-sm" onclick="responderSolicitacaoEmpresa('${s.id}', 'Recusada')">Recusar</button>
             </td>
           </tr>
         `;
-      }).join('') || '<tr><td colspan="5">Nenhuma solicitação no momento.</td></tr>';
+      }).join('') || '<tr><td colspan="5">Nenhuma solicitação aguardando análise da empresa.</td></tr>';
     }
 
+    async function responderSolicitacaoEmpresa(solId, status) {
+      const sol = solicitacoesCache.find(x => x.id === solId);
+      const { error } = await sb.from('solicitacoes').update({ status }).eq('id', solId);
+      if (error) return alert('Erro ao atualizar solicitação: ' + error.message);
+
+      // Se for troca de folga aprovada pela empresa, atualiza automaticamente a escala daquele dia
+      if (status === 'Aprovada' && sol && sol.tipo_solicitacao === 'troca_folga' && sol.dia_alvo) {
+        const diaSigla = extrairSiglaDia(sol.dia_alvo);
+        if (diaSigla) {
+          const solicitante = funcionariosCache.find(f => f.id === sol.func_id);
+          const alvo = funcionariosCache.find(f => f.id === sol.target_func_id);
+
+          if (solicitante && alvo) {
+            // Solicitante passa a trabalhar no dia de folga do alvo; alvo passa a folgar nesse dia
+            const novaEscalaSolic = [...new Set([...(solicitante.escala_atual || []), diaSigla])];
+            const novaEscalaAlvo = (alvo.escala_atual || []).filter(d => d !== diaSigla);
+
+            solicitante.escala_atual = novaEscalaSolic;
+            alvo.escala_atual = novaEscalaAlvo;
+
+            await Promise.all([
+              sb.from('funcionarios').update({ escala_atual: novaEscalaSolic }).eq('id', solicitante.id),
+              sb.from('funcionarios').update({ escala_atual: novaEscalaAlvo }).eq('id', alvo.id)
+            ]);
+          }
+        }
+      }
+
+      await carregarDadosEmpresa();
+    }
+
+    function extrairSiglaDia(texto) {
+      const map = {
+        seg: 'Seg', segunda: 'Seg',
+        ter: 'Ter', terca: 'Ter', terça: 'Ter',
+        qua: 'Qua', quarta: 'Qua',
+        qui: 'Qui', quinta: 'Qui',
+        sex: 'Sex', sexta: 'Sex',
+        sab: 'Sáb', sáb: 'Sáb', sabado: 'Sáb', sábado: 'Sáb',
+        dom: 'Dom', domingo: 'Dom'
+      };
+      const limpo = String(texto || '').toLowerCase();
+      for (const [chave, sigla] of Object.entries(map)) {
+        if (limpo.includes(chave)) return sigla;
+      }
+      return '';
+    }
+
+    // Cadastro de colaborador
     document.getElementById('formFunc').addEventListener('submit', async (e) => {
       e.preventDefault();
       const nome = document.getElementById('funcNome').value.trim();
@@ -1894,6 +2361,15 @@
       await carregarDadosEmpresa();
       alert('Colaborador cadastrado com sucesso!');
     });
+
+    // Pré-informação em modo descanso (recolhida inicialmente)
+    function alternarBlocoDemanda() {
+      const corpo = document.getElementById('corpoDemanda');
+      const btn = document.getElementById('btnToggleDemanda');
+      const vaiAbrir = !corpo.classList.contains('aberta');
+      corpo.classList.toggle('aberta', vaiAbrir);
+      btn.textContent = vaiAbrir ? 'Recolher (modo descanso)' : 'Expandir para editar';
+    }
 
     function obterFuncoesExistentes() {
       const set = new Set(['Operacional']);
@@ -1944,131 +2420,276 @@
       sessao.config_demanda = configDemandaCache;
       const { error } = await sb.from('empresas').update({ config_demanda: configDemandaCache }).eq('id', sessao.empresaId);
       if (error) {
-        alert('Pré-informação aplicada na sessão (para salvar permanente no banco, rode o ALTER TABLE de config_demanda).');
+        alert('Pré-informação aplicada na sessão.');
       } else {
-        alert('Pré-informação salva com sucesso!');
+        alert('Pré-informação salva!');
+      }
+      alternarBlocoDemanda();
+    }
+
+    function inicializarDatasPadraoCalculo() {
+      const ini = document.getElementById('calcDataInicio');
+      const fim = document.getElementById('calcDataFim');
+      if (!ini.value) {
+        const hoje = new Date();
+        const proxSemana = new Date(hoje.getTime() + 6 * 86400000);
+        ini.value = hoje.toISOString().slice(0, 10);
+        fim.value = proxSemana.toISOString().slice(0, 10);
+        sincronizarDiasPeloCalendario();
+      }
+    }
+
+    function sincronizarDiasPeloCalendario() {
+      const iniVal = document.getElementById('calcDataInicio').value;
+      const fimVal = document.getElementById('calcDataFim').value;
+      if (!iniVal || !fimVal) return;
+      const d1 = new Date(iniVal + 'T00:00:00');
+      const d2 = new Date(fimVal + 'T00:00:00');
+      const diffDias = Math.round((d2 - d1) / 86400000) + 1;
+      if (diffDias >= 1 && diffDias <= 62) {
+        document.getElementById('calcQtdDias').value = diffDias;
       }
     }
 
     async function executarCalculoEscalaCompleta() {
-      configDemandaCache = lerDemandaDaTela();
-      sessao.config_demanda = configDemandaCache;
-      await sb.from('empresas').update({ config_demanda: configDemandaCache }).eq('id', sessao.empresaId);
+      const inputsDemanda = document.querySelectorAll('input[data-dem-dia]');
+      if (inputsDemanda.length > 0) {
+        configDemandaCache = lerDemandaDaTela();
+      }
 
       const ativos = funcionariosCache.filter(f => f.ativo);
       if (ativos.length === 0) {
         return alert('Não há colaboradores ativos para calcular a escala.');
       }
 
-      // Inicializa folgas de cada colaborador ativo: começa pelas folgas fixas (até 2)
-      const planoFolgas = {};
-      const convocadosPorFunc = {};
+      const qtdDias = Math.max(1, Math.min(62, Number(document.getElementById('calcQtdDias').value) || 7));
+      const dataIni = document.getElementById('calcDataInicio').value;
+      const dataFim = document.getElementById('calcDataFim').value;
+      const semanas = Math.max(1, Math.ceil(qtdDias / 7));
 
+      const planoFolgas = {};
       ativos.forEach(f => {
-        const fixas = (f.folgas_fixas || []).slice(0, 2);
-        planoFolgas[f.id] = new Set(fixas);
-        convocadosPorFunc[f.id] = [];
+        planoFolgas[f.id] = new Set((f.folgas_fixas || []).slice(0, 2));
       });
 
-      // Para cada dia e função, tenta respeitar folgas preferenciais, mas convoca se faltar gente
+      // Respeita demanda por dia/função e convoca preferencial se faltar gente
       DIAS_SEMANA.forEach(dia => {
         const demDia = configDemandaCache[dia] || {};
         const funcoes = obterFuncoesExistentes();
-
         funcoes.forEach(fn => {
           const necessaria = Number(demDia[fn] || 0);
           if (necessaria <= 0) return;
-
-          const elegiveis = ativos.filter(f => (f.funcao || 'Operacional') === fn && !planoFolgas[f.id].has(dia));
-          // Prioriza quem NÃO marcou preferência de folga neste dia
-          const semPref = elegiveis.filter(f => !(f.folgas_preferenciais || []).includes(dia));
-          const comPref = elegiveis.filter(f => (f.folgas_preferenciais || []).includes(dia));
-
-          let alocados = 0;
-          for (const colab of semPref) {
-            if (alocados >= necessaria) break;
-            if ((7 - planoFolgas[colab.id].size) > 5) {
-              // Já tem 2 folgas, então trabalha normalmente neste dia
-              alocados++;
-            }
-          }
-
-          // Se ainda falta gente na função neste dia, convoca quem marcou folga preferencial no dia
+          const semPref = ativos.filter(f => (f.funcao || 'Operacional') === fn && !planoFolgas[f.id].has(dia) && !(f.folgas_preferenciais || []).includes(dia));
+          const comPref = ativos.filter(f => (f.funcao || 'Operacional') === fn && !planoFolgas[f.id].has(dia) && (f.folgas_preferenciais || []).includes(dia));
+          let alocados = Math.min(necessaria, semPref.length);
           for (const colab of comPref) {
             if (alocados >= necessaria) break;
-            convocadosPorFunc[colab.id].push(dia);
             alocados++;
           }
         });
       });
 
-      // Completa obrigatoriamente 2 folgas semanais para cada colaborador ativo
-      ativos.forEach(f => {
+      const itensCalculados = ativos.map(f => {
         const setFolgas = planoFolgas[f.id];
         const prefs = (f.folgas_preferenciais || []).filter(d => !setFolgas.has(d));
-
-        // 1º tenta completar com dias preferenciais não fixos
         for (const d of prefs) {
           if (setFolgas.size >= 2) break;
           setFolgas.add(d);
         }
-
-        // 2º completa aleatoriamente até somar exatamente 2 folgas na semana
-        const candidatosRestantes = DIAS_SEMANA.filter(d => !setFolgas.has(d)).sort(() => Math.random() - 0.5);
-        for (const d of candidatosRestantes) {
+        const restantes = DIAS_SEMANA.filter(d => !setFolgas.has(d)).sort(() => Math.random() - 0.5);
+        for (const d of restantes) {
           if (setFolgas.size >= 2) break;
           setFolgas.add(d);
         }
+        const escalaSemana = DIAS_SEMANA.filter(d => !setFolgas.has(d));
+        const folgasSemana = [...setFolgas];
+        f.escala_atual = escalaSemana;
 
-        const escalaFinal = DIAS_SEMANA.filter(d => !setFolgas.has(d));
-        f.escala_atual = escalaFinal;
-        f._convocados = convocadosPorFunc[f.id] || [];
+        return {
+          funcId: f.id,
+          nome: f.nome,
+          funcao: f.funcao,
+          escala: escalaSemana,
+          folgas: folgasSemana
+        };
       });
+
+      const rotuloPeriodo = (dataIni && dataFim)
+        ? `${dataIni} a ${dataFim} (${qtdDias}d / ${semanas} sem.)`
+        : `${qtdDias} dia(s) (${semanas} semana(s))`;
+
+      const registroPeriodo = {
+        id: 'per-' + Date.now(),
+        rotulo: rotuloPeriodo,
+        dataInicio: dataIni,
+        dataFim: dataFim,
+        diasCalculados: qtdDias,
+        itens: itensCalculados
+      };
+
+      escalasHistoricoCache.unshift(registroPeriodo);
+      document.getElementById('resumoPeriodoCalculado').innerHTML =
+        `<strong>Período calculado:</strong> ${rotuloPeriodo} — <strong>Regra aplicada:</strong> 2 folgas obrigatórias por semana.`;
 
       for (const f of ativos) {
         await sb.from('funcionarios').update({ escala_atual: f.escala_atual }).eq('id', f.id);
       }
 
+      atualizarSelectPeriodosFiltro();
       renderDashboardEmpresa();
       renderEscalasCalculadas();
-      renderColaboradoresCompletos();
       renderRelatoriosEmpresa();
-      alert('Escala semanal calculada com sucesso!');
+      alert('Escala calculada com sucesso!');
+    }
+
+    function atualizarSelectPeriodosFiltro() {
+      const sel = document.getElementById('filtroEscalaPeriodo');
+      const valorAtual = sel.value;
+      sel.innerHTML = `<option value="todos">Todos os períodos salvos</option>` +
+        escalasHistoricoCache.map(p => `<option value="${p.id}">${p.rotulo}</option>`).join('');
+      if ([...sel.options].some(o => o.value === valorAtual)) {
+        sel.value = valorAtual;
+      }
     }
 
     function renderEscalasCalculadas() {
-      const tbody = document.getElementById('listaEscalasCalculadas');
-      const ativos = funcionariosCache.filter(f => f.ativo);
+      atualizarSelectPeriodosFiltro();
+      const periodoSel = document.getElementById('filtroEscalaPeriodo').value;
+      const diaSel = document.getElementById('filtroEscalaDia').value;
+      const busca = (document.getElementById('filtroEscalaBusca').value || '').trim().toLowerCase();
 
-      tbody.innerHTML = ativos.map(f => {
-        const folgas = obterFolgasDoColaborador(f);
-        const conv = (f._convocados || []).join(', ');
-        return `
-          <tr>
-            <td><strong>${f.nome}</strong></td>
-            <td>${f.funcao}</td>
-            <td>
-              <small>Fixas: ${(f.folgas_fixas || []).join(', ') || 'Nenhuma'}</small><br>
-              <small>Pref.: ${(f.folgas_preferenciais || []).join(', ') || 'Nenhuma'}</small>
-            </td>
-            <td><span class="badge b-ok">${(f.escala_atual || []).join(', ') || '—'}</span></td>
-            <td>
-              ${folgas.join(', ') || '—'}
-              ${conv ? `<br><span class="badge b-warn">Convocado: ${conv}</span>` : ''}
-            </td>
-            <td><button class="btn btn-sec btn-sm" onclick="abrirModalEditarColaborador('${f.id}')">Editar</button></td>
-          </tr>
-        `;
-      }).join('') || '<tr><td colspan="6">Nenhum colaborador ativo.</td></tr>';
+      const periodosAlvo = periodoSel === 'todos'
+        ? escalasHistoricoCache
+        : escalasHistoricoCache.filter(p => p.id === periodoSel);
+
+      const linhas = [];
+      periodosAlvo.forEach(per => {
+        per.itens.forEach(item => {
+          const matchBusca = !busca ||
+            (item.nome || '').toLowerCase().includes(busca) ||
+            (item.funcao || '').toLowerCase().includes(busca);
+          const matchDia = diaSel === 'todos' || (item.escala || []).includes(diaSel);
+
+          if (matchBusca && matchDia) {
+            linhas.push({ periodoId: per.id, rotuloPeriodo: per.rotulo, ...item });
+          }
+        });
+      });
+
+      const tbody = document.getElementById('listaEscalasCalculadas');
+      tbody.innerHTML = linhas.map(l => `
+        <tr>
+          <td><strong>${l.nome}</strong></td>
+          <td>${l.funcao}</td>
+          <td><small>${l.rotuloPeriodo}</small></td>
+          <td><span class="badge b-ok">${(l.escala || []).join(', ') || '—'}</span></td>
+          <td>${(l.folgas || []).join(', ') || '—'}</td>
+          <td>
+            <button class="btn btn-sec btn-sm" onclick="abrirModalEditarEscala('${l.periodoId}', '${l.funcId}')">Editar</button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="6">Nenhuma escala encontrada para o filtro selecionado.</td></tr>';
     }
 
-    // --- COLABORADORES CADASTRADOS / EDIÇÃO / INATIVAÇÃO ---
+    function abrirModalEditarEscala(periodoId, funcId) {
+      const per = escalasHistoricoCache.find(p => p.id === periodoId);
+      if (!per) return;
+      const item = per.itens.find(i => i.funcId === funcId);
+      if (!item) return;
+
+      document.getElementById('editEscalaFuncId').value = `${periodoId}::${funcId}`;
+      document.getElementById('tituloModalEscala').textContent = `Editar escala — ${item.nome}`;
+
+      const box = document.getElementById('chipsEscalaCalculada');
+      box.innerHTML = DIAS_SEMANA.map(d => {
+        const checked = (item.escala || []).includes(d) ? 'checked' : '';
+        return `
+          <label class="dia-chip">
+            <input type="checkbox" name="chkEscalaAjuste" value="${d}" ${checked} /> ${d}
+          </label>
+        `;
+      }).join('');
+
+      document.getElementById('modalEditarEscala').classList.add('aberto');
+    }
+
+    document.getElementById('formEditarEscala').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const [periodoId, funcId] = document.getElementById('editEscalaFuncId').value.split('::');
+      const diasMarcados = [...document.querySelectorAll('input[name="chkEscalaAjuste"]:checked')].map(c => c.value);
+
+      if (diasMarcados.length !== 5) {
+        return alert('Selecione exatamente 5 dias escalados para manter a regra de 2 folgas obrigatórias na semana.');
+      }
+
+      const folgasAjustadas = DIAS_SEMANA.filter(d => !diasMarcados.includes(d));
+      const per = escalasHistoricoCache.find(p => p.id === periodoId);
+      if (per) {
+        const item = per.itens.find(i => i.funcId === funcId);
+        if (item) {
+          item.escala = diasMarcados;
+          item.folgas = folgasAjustadas;
+        }
+      }
+
+      const funcObj = funcionariosCache.find(f => f.id === funcId);
+      if (funcObj) {
+        funcObj.escala_atual = diasMarcados;
+        await sb.from('funcionarios').update({ escala_atual: diasMarcados }).eq('id', funcId);
+      }
+
+      fecharModal('modalEditarEscala');
+      renderEscalasCalculadas();
+      renderDashboardEmpresa();
+      renderRelatoriosEmpresa();
+    });
+
+    // Colaboradores cadastrados, filtros, contador e status clicável
+    function atualizarFiltroFuncoesColab() {
+      const sel = document.getElementById('filtroColabFuncao');
+      const atual = sel.value;
+      const funcoes = [...new Set(funcionariosCache.map(f => f.funcao || 'Operacional'))];
+      sel.innerHTML = `<option value="todas">Todas as funções</option>` +
+        funcoes.map(fn => `<option value="${fn}">${fn}</option>`).join('');
+      if ([...sel.options].some(o => o.value === atual)) sel.value = atual;
+    }
+
+    function obterColaboradoresFiltrados() {
+      const busca = (document.getElementById('filtroColabBusca').value || '').trim().toLowerCase();
+      const fnSel = document.getElementById('filtroColabFuncao').value;
+      const stSel = document.getElementById('filtroColabStatus').value;
+
+      return funcionariosCache.filter(f => {
+        const matchBusca = !busca ||
+          (f.nome || '').toLowerCase().includes(busca) ||
+          (f.email || '').toLowerCase().includes(busca);
+        const matchFunc = fnSel === 'todas' || (f.funcao || 'Operacional') === fnSel;
+        const matchStatus = stSel === 'todos' ||
+          (stSel === 'ativo' && f.ativo) ||
+          (stSel === 'inativo' && !f.ativo);
+        return matchBusca && matchFunc && matchStatus;
+      });
+    }
+
     function renderColaboradoresCompletos() {
+      const filtrados = obterColaboradoresFiltrados();
+      const totalGeral = funcionariosCache.length;
+      const fnSel = document.getElementById('filtroColabFuncao').value;
+
+      const detalheFunc = fnSel !== 'todas'
+        ? ` • Na função "${fnSel}": ${filtrados.length}`
+        : '';
+
+      document.getElementById('contadorColaboradoresFiltro').innerHTML =
+        `<span>Exibindo <strong>${filtrados.length}</strong> de <strong>${totalGeral}</strong> colaboradores${detalheFunc}</span>
+         <span style="font-weight:600;color:var(--texto-suave);">Clique em Ativo/Inativo para alterar</span>`;
+
       const tbody = document.getElementById('listaColaboradoresCompleta');
-      tbody.innerHTML = funcionariosCache.map(f => {
-        const statusBadge = f.ativo
-          ? '<span class="badge b-ok">Ativo</span>'
-          : `<span class="badge b-err">Inativo</span><br><small style="color:var(--texto-suave)">Motivo: ${f.motivo_inativo || 'Não informado'}</small>`;
+      tbody.innerHTML = filtrados.map(f => {
+        const statusBtn = f.ativo
+          ? `<button type="button" class="badge b-ok status-clicavel" onclick="abrirModalStatusRapido('${f.id}')">Ativo</button>`
+          : `<button type="button" class="badge b-err status-clicavel" onclick="abrirModalStatusRapido('${f.id}')">Inativo</button>
+             <br><small style="color:var(--texto-suave)">Motivo: ${f.motivo_inativo || 'Não informado'}</small>`;
 
         return `
           <tr>
@@ -2079,14 +2700,87 @@
               <small>Fixas: ${(f.folgas_fixas || []).join(', ') || '—'}</small><br>
               <small>Pref.: ${(f.folgas_preferenciais || []).join(', ') || '—'}</small>
             </td>
-            <td>${statusBadge}</td>
+            <td>${statusBtn}</td>
             <td>
-              <button class="btn btn-sec btn-sm" onclick="abrirModalEditarColaborador('${f.id}')">Editar / Status</button>
+              <button type="button" class="btn btn-sec btn-sm" onclick="abrirModalEditarColaborador('${f.id}')">Editar</button>
             </td>
           </tr>
         `;
-      }).join('') || '<tr><td colspan="6">Nenhum colaborador cadastrado.</td></tr>';
+      }).join('') || '<tr><td colspan="6">Nenhum colaborador encontrado com esses filtros.</td></tr>';
     }
+
+    function abrirModalStatusRapido(funcId) {
+      const f = funcionariosCache.find(x => x.id === funcId);
+      if (!f) return;
+
+      document.getElementById('statusRapidoFuncId').value = f.id;
+      document.getElementById('tituloModalStatus').textContent = `Situação — ${f.nome}`;
+      document.getElementById('subModalStatus').textContent = 'Escolha Ativo para incluir nas escalas ou Inativo para afastar informando o motivo.';
+      document.getElementById('selectStatusRapido').value = f.ativo ? 'ativo' : 'inativo';
+
+      const padrao = ['Férias', 'Licença Maternidade', 'Atestado'];
+      if (padrao.includes(f.motivo_inativo)) {
+        document.getElementById('selectMotivoRapido').value = f.motivo_inativo;
+        document.getElementById('inputOutroMotivoRapido').value = '';
+      } else if (f.motivo_inativo) {
+        document.getElementById('selectMotivoRapido').value = 'Outros';
+        document.getElementById('inputOutroMotivoRapido').value = f.motivo_inativo;
+      } else {
+        document.getElementById('selectMotivoRapido').value = 'Férias';
+        document.getElementById('inputOutroMotivoRapido').value = '';
+      }
+
+      alternarCamposMotivoRapido();
+      alternarOutroMotivoRapido();
+      document.getElementById('modalStatusRapido').classList.add('aberto');
+    }
+
+    function alternarCamposMotivoRapido() {
+      const isInativo = document.getElementById('selectStatusRapido').value === 'inativo';
+      document.getElementById('boxMotivoRapido').style.display = isInativo ? 'block' : 'none';
+    }
+
+    function alternarOutroMotivoRapido() {
+      const isOutros = document.getElementById('selectMotivoRapido').value === 'Outros';
+      document.getElementById('boxOutroMotivoRapido').style.display = isOutros ? 'block' : 'none';
+    }
+
+    document.getElementById('formStatusRapido').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('statusRapidoFuncId').value;
+      const f = funcionariosCache.find(x => x.id === id);
+      if (!f) return;
+
+      const ativo = document.getElementById('selectStatusRapido').value === 'ativo';
+      let motivo_inativo = '';
+
+      if (!ativo) {
+        const selMotivo = document.getElementById('selectMotivoRapido').value;
+        if (selMotivo === 'Outros') {
+          motivo_inativo = document.getElementById('inputOutroMotivoRapido').value.trim();
+          if (!motivo_inativo) return alert('Escreva qual é o motivo em "Outros".');
+        } else {
+          motivo_inativo = selMotivo;
+        }
+      }
+
+      const escalaAtualizada = ativo
+        ? ((f.escala_atual && f.escala_atual.length === 5)
+            ? f.escala_atual
+            : DIAS_SEMANA.filter(d => !(f.folgas_fixas || []).includes(d)).slice(0, 5))
+        : [];
+
+      const { error } = await sb.from('funcionarios').update({
+        ativo,
+        motivo_inativo,
+        escala_atual: escalaAtualizada
+      }).eq('id', id);
+
+      if (error) return alert('Erro ao atualizar status: ' + error.message);
+
+      fecharModal('modalStatusRapido');
+      await carregarDadosEmpresa();
+    });
 
     function abrirModalEditarColaborador(funcId) {
       const f = funcionariosCache.find(x => x.id === funcId);
@@ -2097,62 +2791,37 @@
       document.getElementById('editColabFuncao').value = f.funcao || 'Operacional';
       document.getElementById('editColabEmail').value = f.email;
       document.getElementById('editColabTelefone').value = f.telefone || '';
-      document.getElementById('editColabSenha').value = f.senha;
+      document.getElementById('editColabNovaSenha').value = '';
+      document.getElementById('editColabConfSenha').value = '';
 
       renderChipsFolga('editChipsFixas', 'editFolgaFixa', f.folgas_fixas || []);
       renderChipsFolga('editChipsPref', 'editFolgaPref', f.folgas_preferenciais || []);
-
-      document.getElementById('editColabStatus').value = f.ativo ? 'ativo' : 'inativo';
-      const motivosPadrao = ['Férias', 'Atestado médico', 'Licença'];
-      if (motivosPadrao.includes(f.motivo_inativo)) {
-        document.getElementById('editColabMotivoTipo').value = f.motivo_inativo;
-        document.getElementById('editColabMotivoTexto').value = '';
-      } else if (f.motivo_inativo) {
-        document.getElementById('editColabMotivoTipo').value = 'Outro';
-        document.getElementById('editColabMotivoTexto').value = f.motivo_inativo;
-      } else {
-        document.getElementById('editColabMotivoTipo').value = 'Férias';
-        document.getElementById('editColabMotivoTexto').value = '';
-      }
-
-      alternarCampoMotivo();
-      alternarMotivoPersonalizado();
       document.getElementById('modalColaborador').classList.add('aberto');
-    }
-
-    function alternarCampoMotivo() {
-      const isInativo = document.getElementById('editColabStatus').value === 'inativo';
-      document.getElementById('boxMotivoInativo').style.display = isInativo ? 'block' : 'none';
-    }
-
-    function alternarMotivoPersonalizado() {
-      const tipo = document.getElementById('editColabMotivoTipo').value;
-      document.getElementById('boxMotivoOutro').style.display = tipo === 'Outro' ? 'block' : 'none';
     }
 
     document.getElementById('formEditarColaborador').addEventListener('submit', async (e) => {
       e.preventDefault();
       const id = document.getElementById('editColabId').value;
+      const f = funcionariosCache.find(x => x.id === id);
+      if (!f) return;
+
       const nome = document.getElementById('editColabNome').value.trim();
       const funcao = document.getElementById('editColabFuncao').value.trim() || 'Operacional';
       const email = document.getElementById('editColabEmail').value.trim().toLowerCase();
       const telefone = document.getElementById('editColabTelefone').value.trim();
-      const senha = document.getElementById('editColabSenha').value.trim();
       const folgas_fixas = [...document.querySelectorAll('input[name="editFolgaFixa"]:checked')].map(c => c.value).slice(0, 2);
       const folgas_preferenciais = [...document.querySelectorAll('input[name="editFolgaPref"]:checked')].map(c => c.value);
-      const ativo = document.getElementById('editColabStatus').value === 'ativo';
 
-      let motivo_inativo = '';
-      if (!ativo) {
-        const tipoMotivo = document.getElementById('editColabMotivoTipo').value;
-        motivo_inativo = tipoMotivo === 'Outro'
-          ? (document.getElementById('editColabMotivoTexto').value.trim() || 'Afastamento')
-          : tipoMotivo;
+      const novaSenha = document.getElementById('editColabNovaSenha').value.trim();
+      const confSenha = document.getElementById('editColabConfSenha').value.trim();
+      let senhaFinal = f.senha;
+
+      if (novaSenha || confSenha) {
+        if (novaSenha !== confSenha) {
+          return alert('A nova senha e a confirmação de senha não coincidem.');
+        }
+        senhaFinal = novaSenha;
       }
-
-      const escalaAtualizada = ativo
-        ? DIAS_SEMANA.filter(d => !folgas_fixas.includes(d)).slice(0, 5)
-        : [];
 
       const { error } = await sb.from('funcionarios').update({
         nome,
@@ -2160,23 +2829,20 @@
         tipo: funcao,
         email,
         telefone,
-        senha,
+        senha: senhaFinal,
         folgas_fixas,
         folgas_preferenciais,
-        dias_escolhidos: folgas_preferenciais,
-        escala_atual: escalaAtualizada,
-        ativo,
-        motivo_inativo
+        dias_escolhidos: folgas_preferenciais
       }).eq('id', id);
 
-      if (error) return alert('Erro ao atualizar colaborador: ' + error.message);
+      if (error) return alert('Erro ao atualizar cadastro: ' + error.message);
 
       fecharModal('modalColaborador');
       await carregarDadosEmpresa();
-      alert('Colaborador atualizado!');
+      alert('Cadastro do colaborador atualizado!');
     });
 
-    // --- RELATÓRIOS ---
+    // Relatórios
     function renderRelatoriosEmpresa() {
       const ativos = funcionariosCache.filter(f => f.ativo);
       const mapaFunc = {};
@@ -2247,58 +2913,207 @@
       URL.revokeObjectURL(url);
     }
 
-    async function responderSolicitacao(solId, status) {
-      const { error } = await sb.from('solicitacoes').update({ status }).eq('id', solId);
-      if (error) return alert('Erro ao atualizar solicitação: ' + error.message);
-      await carregarDadosEmpresa();
+    // --- COLABORADOR: ESCALA, MUDANÇA E TROCA DE FOLGA ---
+    async function carregarDadosFunc() {
+      const [{ data: func }, { data: colegas }, { data: sols }] = await Promise.all([
+        sb.from('funcionarios').select('*').eq('id', sessao.funcId).maybeSingle(),
+        sb.from('funcionarios').select('*').eq('empresa_id', sessao.empresaId),
+        sb.from('solicitacoes').select('*').eq('empresa_id', sessao.empresaId).order('criado_em', { ascending: false })
+      ]);
+
+      colegasEmpresaCache = (colegas || []).filter(c => c.id !== sessao.funcId && c.ativo !== false);
+      const todasSols = sols || [];
+
+      const escalaAtual = Array.isArray(func?.escala_atual) ? func.escala_atual : [];
+      const folgasAtuais = DIAS_SEMANA.filter(d => !escalaAtual.includes(d));
+
+      document.getElementById('nomeFuncTopo').textContent = `Olá, ${sessao.nome}`;
+      document.getElementById('resumoEscalaFunc').innerHTML = func
+        ? `<strong>Função:</strong> ${func.funcao || func.tipo || 'Operacional'} &nbsp;|&nbsp;
+           <strong>Escala:</strong> <span class="badge b-ok">${escalaAtual.join(', ') || 'A definir'}</span> &nbsp;|&nbsp;
+           <strong>Folgas:</strong> <span class="badge b-warn">${folgasAtuais.join(', ') || '—'}</span>`
+        : '';
+
+      // Preenche select de colegas para troca de folga
+      const selColega = document.getElementById('trocaColegaSelect');
+      selColega.innerHTML = `<option value="">Escolha um colaborador...</option>` +
+        colegasEmpresaCache.map(c => `<option value="${c.id}">${c.nome} (${c.funcao || c.tipo || 'Operacional'})</option>`).join('');
+
+      if (!document.getElementById('trocaDataCalendario').value) {
+        document.getElementById('trocaDataCalendario').value = new Date().toISOString().slice(0, 10);
+      }
+      atualizarInfoFolgaColega();
+
+      // Convites de troca recebidos de outros colegas
+      const convitesRecebidos = todasSols.filter(s =>
+        s.tipo_solicitacao === 'troca_folga' &&
+        s.target_func_id === sessao.funcId &&
+        s.status_colega === 'Pendente_colega' &&
+        s.status === 'Pendente'
+      );
+
+      document.getElementById('listaConvitesTrocaRecebidos').innerHTML = convitesRecebidos.map(c => `
+        <tr>
+          <td><strong>${c.func_nome}</strong></td>
+          <td>${c.dia_alvo || c.pedido}</td>
+          <td>${folgasAtuais.join(', ') || 'Verificar na escala'}</td>
+          <td>${c.motivo}</td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn btn-sm" onclick="responderConviteColega('${c.id}', true)">Aceitar</button>
+            <button type="button" class="btn btn-sec btn-sm" onclick="responderConviteColega('${c.id}', false)">Recusar</button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="5">Nenhuma solicitação de troca de folga recebida.</td></tr>';
+
+      // Minhas solicitações enviadas
+      const minhasSols = todasSols.filter(s => s.func_id === sessao.funcId);
+      document.getElementById('listaSolicitacoesFunc').innerHTML = minhasSols.map(s => {
+        const isTroca = s.tipo_solicitacao === 'troca_folga';
+        let statusTexto = s.status;
+        if (s.status === 'Pendente' && isTroca) {
+          statusTexto = s.status_colega === 'Pendente_colega'
+            ? 'Aguardando aceite do colega'
+            : 'Aceito pelo colega • Aguardando empresa';
+        }
+        const badgeCls = s.status === 'Aprovada' ? 'b-ok' : s.status === 'Recusada' ? 'b-err' : 'b-warn';
+        return `
+          <tr>
+            <td>${isTroca ? 'Troca de folga' : 'Mudança de escala'}</td>
+            <td>${s.pedido}</td>
+            <td>${s.motivo}</td>
+            <td><span class="badge ${badgeCls}">${statusTexto}</span></td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="4">Você ainda não enviou solicitações.</td></tr>';
     }
 
-    // --- COLABORADOR ---
-    document.getElementById('formSolicitacao').addEventListener('submit', async (e) => {
+    function obterSiglaDiaPorDataISO(dataISO) {
+      if (!dataISO) return '';
+      const dt = new Date(dataISO + 'T12:00:00');
+      const mapaJS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+      return mapaJS[dt.getDay()] || '';
+    }
+
+    function atualizarInfoFolgaColega() {
+      const colegaId = document.getElementById('trocaColegaSelect').value;
+      const dataISO = document.getElementById('trocaDataCalendario').value;
+      const box = document.getElementById('boxInfoFolgaColega');
+
+      if (!colegaId || !dataISO) {
+        box.style.display = 'none';
+        return;
+      }
+
+      const colega = colegasEmpresaCache.find(c => c.id === colegaId);
+      if (!colega) {
+        box.style.display = 'none';
+        return;
+      }
+
+      const escalaColega = Array.isArray(colega.escala_atual) ? colega.escala_atual : [];
+      const folgasColega = DIAS_SEMANA.filter(d => !escalaColega.includes(d));
+      const diaSelecionadoSigla = obterSiglaDiaPorDataISO(dataISO);
+      const colegaFolgaNoDia = folgasColega.includes(diaSelecionadoSigla);
+
+      box.style.display = 'flex';
+      box.innerHTML = `
+        <span><strong>${colega.nome}</strong> folga em: <strong>${folgasColega.join(', ') || 'Sem folga registrada'}</strong></span>
+        <span>Dia escolhido (${diaSelecionadoSigla}): ${
+          colegaFolgaNoDia
+            ? '<span class="badge b-ok">Ele(a) folga neste dia</span>'
+            : '<span class="badge b-warn">Ele(a) está escalado(a) neste dia</span>'
+        }</span>
+      `;
+    }
+
+    // Envio de solicitação de mudança (com dia opcional e comentário obrigatório)
+    document.getElementById('formSolicitacaoMudanca').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const pedido = document.getElementById('solDia').value.trim();
-      const motivo = document.getElementById('solMotivo').value.trim();
+      const diaInformado = document.getElementById('mudancaDataDia').value.trim();
+      const motivo = document.getElementById('mudancaMotivo').value.trim();
+      const pedido = diaInformado || 'Dia em aberto (a combinar com a empresa)';
 
       const { error } = await sb.from('solicitacoes').insert({
         id: 'sol-' + Date.now(),
         empresa_id: sessao.empresaId,
         func_id: sessao.funcId,
         func_nome: sessao.nome,
+        tipo_solicitacao: 'mudanca_escala',
+        dia_solicitante: diaInformado,
         pedido,
         motivo,
-        status: 'Pendente'
+        status: 'Pendente',
+        status_colega: 'Nao_aplicavel'
       });
 
       if (error) return alert('Erro ao enviar solicitação: ' + error.message);
 
-      document.getElementById('formSolicitacao').reset();
+      document.getElementById('formSolicitacaoMudanca').reset();
+      trocarSecaoColaborador('secColabEscala');
       await carregarDadosFunc();
+      alert('Solicitação de mudança enviada para a empresa!');
     });
 
-    async function carregarDadosFunc() {
-      const [{ data: func }, { data: sols }] = await Promise.all([
-        sb.from('funcionarios').select('*').eq('id', sessao.funcId).maybeSingle(),
-        sb.from('solicitacoes').select('*').eq('func_id', sessao.funcId).order('criado_em', { ascending: false })
-      ]);
+    // Envio de troca de folga para outro colaborador
+    document.getElementById('formTrocaFolga').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const colegaId = document.getElementById('trocaColegaSelect').value;
+      const dataISO = document.getElementById('trocaDataCalendario').value;
+      const motivo = document.getElementById('trocaMotivo').value.trim();
+      const colega = colegasEmpresaCache.find(c => c.id === colegaId);
+      if (!colega) return alert('Selecione um colaborador válido.');
 
-      document.getElementById('nomeFuncTopo').textContent = `Olá, ${sessao.nome}`;
-      document.getElementById('resumoEscalaFunc').innerHTML = func
-        ? `<strong>Função:</strong> ${func.funcao || func.tipo || 'Operacional'} &nbsp;|&nbsp; <strong>Dias escalados:</strong> <span class="badge b-ok">${(func.escala_atual || []).join(', ') || 'A definir'}</span>`
-        : '';
+      const escalaColega = Array.isArray(colega.escala_atual) ? colega.escala_atual : [];
+      const folgasColega = DIAS_SEMANA.filter(d => !escalaColega.includes(d));
+      const diaSigla = obterSiglaDiaPorDataISO(dataISO);
+      const diaDescricao = `${dataISO} (${diaSigla}) • Folgas do colega: ${folgasColega.join(', ') || '—'}`;
 
-      document.getElementById('listaSolicitacoesFunc').innerHTML = (sols || []).map(s => {
-        const badgeCls = s.status === 'Aprovada' ? 'b-ok' : s.status === 'Recusada' ? 'b-err' : 'b-warn';
-        return `
-          <tr>
-            <td>${s.pedido}</td>
-            <td>${s.motivo}</td>
-            <td><span class="badge ${badgeCls}">${s.status}</span></td>
-          </tr>
-        `;
-      }).join('') || '<tr><td colspan="3">Você ainda não enviou solicitações.</td></tr>';
+      const { error } = await sb.from('solicitacoes').insert({
+        id: 'troca-' + Date.now(),
+        empresa_id: sessao.empresaId,
+        func_id: sessao.funcId,
+        func_nome: sessao.nome,
+        tipo_solicitacao: 'troca_folga',
+        target_func_id: colega.id,
+        target_func_nome: colega.nome,
+        dia_alvo: diaDescricao,
+        pedido: `Troca com ${colega.nome} em ${dataISO} (${diaSigla})`,
+        motivo,
+        status: 'Pendente',
+        status_colega: 'Pendente_colega'
+      });
+
+      if (error) return alert('Erro ao enviar proposta de troca: ' + error.message);
+
+      document.getElementById('formTrocaFolga').reset();
+      document.getElementById('boxInfoFolgaColega').style.display = 'none';
+      trocarSecaoColaborador('secColabEscala');
+      await carregarDadosFunc();
+      alert(`Proposta enviada para ${colega.nome}. Assim que ele(a) aceitar, vai para a empresa.`);
+    });
+
+    async function responderConviteColega(solId, aceitou) {
+      if (!aceitou) {
+        const { error } = await sb.from('solicitacoes').update({
+          status_colega: 'Recusada_colega',
+          status: 'Recusada'
+        }).eq('id', solId);
+        if (error) return alert('Erro ao recusar troca: ' + error.message);
+        await carregarDadosFunc();
+        return;
+      }
+
+      const { error } = await sb.from('solicitacoes').update({
+        status_colega: 'Aceita_colega',
+        status: 'Pendente'
+      }).eq('id', solId);
+      if (error) return alert('Erro ao aceitar troca: ' + error.message);
+
+      await carregarDadosFunc();
+      alert('Você aceitou a troca! Agora a solicitação foi enviada para a empresa analisar.');
     }
 
-    // --- MODAIS & PERFIL ---
+    // --- MODAIS & PERFIL (REGRA: ATUAL + NOVA SENHA 2X) ---
     function fecharModal(idModal) {
       document.getElementById(idModal).classList.remove('aberto');
     }
@@ -2333,7 +3148,9 @@
       document.getElementById('perfilNome').value = sessao.nome || '';
       document.getElementById('perfilEmail').value = sessao.email || '';
       document.getElementById('perfilTelefone').value = sessao.telefone || '';
+      document.getElementById('perfilSenhaAtual').value = '';
       document.getElementById('perfilNovaSenha').value = '';
+      document.getElementById('perfilConfirmarSenha').value = '';
       document.getElementById('inputFotoPerfil').value = '';
       atualizarPreviewFotoModal(sessao.nome, fotoTemporariaModal);
       document.getElementById('modalPerfil').classList.add('aberto');
@@ -2346,15 +3163,35 @@
       const novoNome = document.getElementById('perfilNome').value.trim();
       const novoEmail = document.getElementById('perfilEmail').value.trim().toLowerCase();
       const novoTelefone = document.getElementById('perfilTelefone').value.trim();
+
+      const senhaAtual = document.getElementById('perfilSenhaAtual').value.trim();
       const novaSenha = document.getElementById('perfilNovaSenha').value.trim();
-      const senhaFinal = novaSenha || sessao.senha;
+      const confirmarSenha = document.getElementById('perfilConfirmarSenha').value.trim();
+
+      let senhaFinal = sessao.senha;
+
+      if (senhaAtual || novaSenha || confirmarSenha) {
+        if (!senhaAtual) {
+          return alert('Informe a sua senha atual para alterar a senha.');
+        }
+        if (senhaAtual !== sessao.senha) {
+          return alert('A senha atual informada está incorreta.');
+        }
+        if (!novaSenha || !confirmarSenha) {
+          return alert('Preencha a nova senha e confirme a nova senha duas vezes.');
+        }
+        if (novaSenha !== confirmarSenha) {
+          return alert('A nova senha e a confirmação de senha não são iguais.');
+        }
+        senhaFinal = novaSenha;
+      }
 
       if (sessao.perfil === 'master') {
         MASTER_LOGIN.nome = novoNome;
         MASTER_LOGIN.email = novoEmail;
         MASTER_LOGIN.telefone = novoTelefone;
         MASTER_LOGIN.foto_url = fotoTemporariaModal;
-        if (novaSenha) MASTER_LOGIN.senha = novaSenha;
+        MASTER_LOGIN.senha = senhaFinal;
       } else if (sessao.perfil === 'admin') {
         const { error } = await sb.from('administradores').update({
           nome: novoNome, email: novoEmail, telefone: novoTelefone, foto_url: fotoTemporariaModal, senha: senhaFinal
